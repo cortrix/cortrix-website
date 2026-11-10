@@ -2,6 +2,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2026-12-16",
+    "slug": "semantic-storage-vs-vector-database",
+    "title": "New page: semantic storage vs. vector database",
+    "description": "We added a comparison page that answers a basic question: how is semantic storage different from a vector database?",
+    "topic": "Inside Cortrix",
+    "bodyFile": "semantic-storage-vs-vector-database.html",
+    "readMinutes": 2,
+    "image": "/assets/blog/vector-is-not-semantic/01-relevance-en-v3.svg",
+    "imageAlt": "Comparison of relevance scores and lifecycle status for an old integration guide and a current migration notice",
+    "sourceKind": "Comparison page",
+    "sourceLabel": "Semantic storage vs. vector database",
+    "sourceDescription": "The page lists what Cortrix does in v1.0.0-rc.2, and each item links to public documentation.",
+    "sourceUrl": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2026-12-09",
     "slug": "ai-first-pass-contracts",
     "title": "Let AI Take the First Pass Through Your Contracts: What a Law Firm Saves | Semantic Tech",

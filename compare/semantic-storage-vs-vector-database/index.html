@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semantic Storage vs. Vector Database | Cortrix</title>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://cortrix.ai/compare/semantic-storage-vs-vector-database/">
+<meta name="description" content="A vector database ranks embeddings by similarity. Semantic storage also keeps each result's source and combines several retrieval signals. How they differ.">
+<meta property="og:title" content="Semantic Storage vs. Vector Database | Cortrix">
+<meta property="og:description" content="A vector database ranks embeddings by similarity. Semantic storage also keeps each result's source and combines several retrieval signals. How they differ.">
+<meta property="og:url" content="https://cortrix.ai/compare/semantic-storage-vs-vector-database/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://cortrix.ai/assets/og-image.png">
+<meta name="twitter:title" content="Semantic Storage vs. Vector Database | Cortrix">
+<meta name="twitter:description" content="A vector database ranks embeddings by similarity. Semantic storage also keeps each result's source and combines several retrieval signals. How they differ.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cortrix.ai/assets/og-image.png">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/#article",
+      "headline": "Semantic storage vs. vector database: what's the difference?",
+      "name": "Semantic Storage vs. Vector Database | Cortrix",
+      "description": "A vector database ranks embeddings by similarity. Semantic storage also keeps each result's source and combines several retrieval signals. How they differ.",
+      "url": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/",
+      "inLanguage": "en",
+      "dateModified": "2026-11-10",
+      "author": {
+        "@type": "Organization",
+        "name": "Cortrix",
+        "url": "https://cortrix.ai/"
+      },
+      "publisher": {
+        "@id": "https://cortrix.ai/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://cortrix.ai/#website"
+      },
+      "mainEntityOfPage": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can semantic storage replace a vector database?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not really. A vector index is one part of semantic storage: on top of vector search, semantic storage keeps the original documents and their sources and combines several retrieval signals. If you already run a vector database, you can try semantic storage next to it first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When is a vector database enough?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When you have one application, a modest set of documents and a clear rule for which version is current, vector search plus a filter is often enough. Consider semantic storage when several applications share the same documents, when you need more than one retrieval route to catch what one route misses, or when you need to trace where a result came from."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a higher similarity or reranker score mean the result is correct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both scores measure how relevant a passage is to the question. Neither says whether the passage is still valid. Whether a document has been replaced and whether it should be used depends on its source and the application's business rules."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I try Cortrix next to my existing vector database?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, that's the intended way to evaluate it. The Quick Start describes how to build and run Cortrix in Docker on your machine (about 1.17 GB of model downloads on the first start). Then you can add your own documents and compare results and sources for the same questions. It's a pre-release, so if a step doesn't work, tell us on GitHub. Your existing database and agent framework don't change."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cortrix.ai/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Compare",
+          "item": "https://cortrix.ai/compare/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Semantic storage vs. vector database",
+          "item": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/"
+        }
+      ]
+    }
+  ]
+}</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+<link rel="stylesheet" href="/assets/semantic-guide.css">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+</head>
+<body>
+<a class="blog-skip-link" href="#main-content">Skip to content</a>
+<!-- include:site-header:start -->
+<nav class="nav" id="nav" aria-label="Primary navigation">
+  <div class="nav-inner container">
+    <a href="/" class="nav-logo" aria-label="Cortrix home">
+      <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+      <span class="logo-text">Cortrix</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/semantic-storage/">Semantic Storage</a></li>
+      <li><a href="/#architecture">Architecture</a></li>
+      <li><a href="/#quickstart">Quick Start</a></li>
+      <li><a href="/for-builders/">For Builders</a></li>
+      <li><a href="/benchmark/">Benchmark</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/docs/">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a
+        href="https://github.com/cortrix/cortrix"
+        class="btn btn-primary social-link github-repo-stats"
+        target="_blank"
+        rel="noopener"
+        data-github-repo-stats
+        data-github-api="https://api.github.com/repos/cortrix/cortrix"
+        data-github-stars-fallback="/github-stars.json"
+        aria-label="Cortrix on GitHub"
+      >
+        <span>GitHub</span>
+        <span class="github-repo-stat" aria-hidden="true">
+          <span class="github-repo-stat-icon">★</span>
+          <span id="github-star-count"></span>
+        </span>
+      </a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<!-- include:site-header:end -->
+<main id="main-content" class="semantic-guide section"><div class="container"><div class="guide-inner"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare/">Compare</a></li><li aria-current="page">Semantic storage vs. vector database</li></ol></nav><header><p class="guide-label">Comparison</p><h1>Semantic storage vs. vector database: what's the difference?</h1><p class="page-updated">Last updated: <time datetime="2026-11-10" data-last-updated>2026-11-10</time></p></header><article class="guide-body">
+<nav class="guide-contents" aria-label="Page contents"><a href="#short-answer">Short answer</a><a href="#at-a-glance">The difference at a glance</a><a href="#vector-enough">When a vector database is enough</a><a href="#similarity">Where similarity alone goes wrong</a><a href="#cortrix-today">How Cortrix does it today</a><a href="#faq">FAQ</a><a href="#further-reading">Further reading</a></nav>
+
+<section id="short-answer"><h2>Short answer</h2>
+<p class="guide-definition">A vector database stores embeddings and returns the records closest to a query. Semantic storage keeps the source documents and passages those results come from, combines several retrieval signals such as vector similarity and keyword matching, and returns each result with a route back to its source, so an application can check where it came from before using it. The two are often used together: a vector index is one part of a semantic storage design.</p></section>
+
+<section id="at-a-glance"><h2>The difference at a glance</h2>
+<div class="guide-table" tabindex="0" role="region" aria-label="Vector database compared with semantic storage"><table><thead><tr><th scope="col">Aspect</th><th scope="col">Vector database</th><th scope="col">Semantic storage</th></tr></thead><tbody>
+<tr><th scope="row">What it stores</th><td>Embeddings, plus whatever fields the application attaches</td><td>Source documents, the passages cut from them, each passage's identity and origin, and the vector and keyword indexes</td></tr>
+<tr><th scope="row">How it ranks</th><td>Vector distance or similarity</td><td>Several retrieval routes each propose candidates, which are merged and then reranked</td></tr>
+<tr><th scope="row">What a result carries back</th><td>A record ID, a score, attached fields</td><td>The matched passage, the larger section around it, the passage and section IDs, the final score and the reranker score</td></tr>
+<tr><th scope="row">Who decides whether a result is still valid</th><td>The application</td><td>Still the application; semantic storage hands it the source and context it needs to make that call</td></tr>
+<tr><th scope="row">Typical use</th><td>Similarity search, recommendations, deduplication, recall for RAG</td><td>Retrieval that agents and RAG applications can check against its sources</td></tr>
+</tbody></table></div>
+<p>The "who decides" row matters most. A high score means a passage is relevant. It doesn't mean the passage is still correct. With either one, whether a document has been replaced by a newer version and whether it should still be cited is a business decision for the application.</p></section>
+
+<section id="vector-enough"><h2>When a vector database is enough</h2>
+<p>If you have one application, a modest set of documents, and a clear rule for which version is current, a filter on top of vector search (something like status = current) is often the best first step. There's no reason to replace your data layer for that.</p>
+<p>You usually need more once any of these show up:</p>
+<ul>
+<li>Several agents or applications use the same documents, and each one reimplements "which version is current" in its own code. Over time they stop agreeing.</li>
+<li>People ask questions in different words than the documents use. A single vector route misses things that keyword search or another route would bring back.</li>
+<li>Something goes wrong and you have to trace it: did the document get ingested, was it recalled, where did it rank, what changed its position, and what rule did the application use to pick it? Every result needs to carry its source for that.</li>
+</ul></section>
+
+<section id="similarity"><h2>Where similarity alone goes wrong</h2>
+<p>In our blog post <em><a href="/blog/vector-is-not-semantic/">Vector is not semantic</a></em>, we ran a small experiment with four documents: a v1.0 integration guide, a v2.0 notice that renames a field, and two unrelated documents. We asked why a Create Order request was failing. Plain vector search put the old guide first, because its wording was closest to the error. The migration notice, the one the caller actually needed, came later. A fuller pipeline with several retrieval routes and a reranker still ranked the old guide first. Only after an LLM reordered the candidates did the migration notice come first, and the application then took the first document whose lifecycle state was current. The experiment used a few components beyond the ones listed in the next section.</p>
+<p>Vector search did what it was asked to do. Similarity and reranker scores answer "how alike is this?", not "should I use this now?" When results keep their source and context, the application has something to base that decision on, and when something goes wrong you can find which step caused it. The blog post walks through the whole run.</p></section>
+
+<section id="cortrix-today"><h2>How Cortrix does it today</h2>
+<p>Cortrix is an open source project. Its latest release is v1.0.0-rc.2 (September 2026, a pre-release). Everything below is in that release, and each item links to public documentation:</p>
+<ul>
+<li><strong>Vector search</strong>: a <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/docs/feature-index.md" target="_blank" rel="noopener">persistent HNSW vector index</a>.</li>
+<li><strong>Combined retrieval</strong>: keyword search (BM25) and vector search each propose candidates, reciprocal rank fusion (RRF) merges them, and a <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/docs/feature-index.md" target="_blank" rel="noopener">cross-encoder reranker (bge-reranker-v2-m3)</a> orders the result.</li>
+<li><strong>Results that keep their source</strong>: documents are split into small passages for matching, and each match also returns the larger section it came from, so a model has more context to read. Each result carries the <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/api/components/schemas.yaml" target="_blank" rel="noopener">passage ID, the parent section ID and the parent section's text</a>.</li>
+<li><strong>Writes coordinated across stores</strong>: a <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/docs/feature-index.md" target="_blank" rel="noopener">pending-write log</a> keeps one write consistent across the vector index, SQLite and blob storage.</li>
+<li><strong>Errors an agent can act on</strong>: errors come back as <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/api/openapi.yaml" target="_blank" rel="noopener">structured codes</a> that say whether a retry makes sense, so an agent can handle them on its own.</li>
+<li><strong>Run it locally</strong>: the <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/docs/QUICKSTART.md" target="_blank" rel="noopener">Quick Start</a> describes how to build and run the server with Docker Compose on your own machine, listening only on 127.0.0.1. It's a pre-release, so tell us on GitHub if a step doesn't work.</li>
+</ul>
+<p>Retrieval quality has public BEIR results on the <a href="/benchmark/">benchmark page</a>. Those are maintainer-reported measurements. The best configuration differs from corpus to corpus, and the scope and limitations are on that page.</p>
+<p>This is a pre-release, so check each interface's maturity separately. This page makes no claims about authentication, authorization or production readiness.</p></section>
+
+<section id="faq"><h2>FAQ</h2>
+<div class="faq-item"><h3>Can semantic storage replace a vector database?</h3><p>Not really. A vector index is one part of semantic storage: on top of vector search, semantic storage keeps the original documents and their sources and combines several retrieval signals. If you already run a vector database, you can try semantic storage next to it first.</p></div>
+<div class="faq-item"><h3>When is a vector database enough?</h3><p>When you have one application, a modest set of documents and a clear rule for which version is current, vector search plus a filter is often enough. Consider semantic storage when several applications share the same documents, when you need more than one retrieval route to catch what one route misses, or when you need to trace where a result came from.</p></div>
+<div class="faq-item"><h3>Does a higher similarity or reranker score mean the result is correct?</h3><p>No. Both scores measure how relevant a passage is to the question. Neither says whether the passage is still valid. Whether a document has been replaced and whether it should be used depends on its source and the application's business rules.</p></div>
+<div class="faq-item"><h3>Can I try Cortrix next to my existing vector database?</h3><p>Yes, that's the intended way to evaluate it. The <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/docs/QUICKSTART.md" target="_blank" rel="noopener">Quick Start</a> describes how to build and run Cortrix in Docker on your machine (about 1.17 GB of model downloads on the first start). Then you can add your own documents and compare results and sources for the same questions. It's a pre-release, so if a step doesn't work, tell us on GitHub. Your existing database and agent framework don't change.</p></div></section>
+
+<section id="further-reading"><h2>Further reading</h2>
+<ul>
+<li><a href="/semantic-storage/">What Is Semantic Storage?</a></li>
+<li><a href="/compare/">Where semantic storage fits in an agent stack</a></li>
+<li><a href="/benchmark/">Semantic Storage Retrieval Benchmarks (BEIR)</a></li>
+<li><a href="/blog/vector-is-not-semantic/">Vector is not semantic</a></li>
+</ul></section>
+
+</article></div></div></main>
+<footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-logo">
+          <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+          <div>
+            <span class="logo-text">Cortrix</span>
+            <div class="footer-slogan">Activate Data Brain</div>
+          </div>
+        </div>
+        <p>Open-source semantic storage built for AI agents.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+
+            <li><a href="/for-builders/">For Builders</a></li>
+            <li><a href="/semantic-storage/">Semantic Storage</a></li>
+            <li><a href="/#architecture">Architecture</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul>
+            <li><a href="/#quickstart">Quick Start</a></li>
+            <li><a href="/docs/">Documentation</a></li>
+            <li><a href="/docs/llms/">Agent-readable Docs</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Updates</h4>
+          <ul>
+            <li><a href="/community/">Project updates</a></li>
+            <li><a class="social-link" href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="/benchmark/">Benchmark</a></li>
+
+            <li><a href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">Source code</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Social</h4>
+          <ul>
+            <li><a class="social-link" href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a class="social-link" href="https://www.linkedin.com/company/cortrix/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a class="social-link" href="https://x.com/Cortrix_AI" target="_blank" rel="noopener">X</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <p>&copy; 2026 Cortrix Contributors. Cortrix Core is licensed under Apache-2.0.</p>
+    </div>
+  </footer>
+<script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
