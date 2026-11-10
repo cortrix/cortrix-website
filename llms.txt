@@ -55,7 +55,7 @@ Canonical evidence states: Verified, Present in source - review required, Not es
 - OpenAPI boundary: the current Core source commit contains the declared `api/openapi.yaml` file. File presence and identity do not establish runtime behavior, production readiness, or security readiness.
 - Present in source - review required: local server, MCP, Python SDK, built-in Agent, CUDA, OCR/parser paths, benchmark integration, and pgCortrix.
 - Not established: production readiness and security readiness.
-- Blocked: authentication, tenant/member/ACL/quota, RBAC and tenant-denial matrices, MEM02 extraction, and default log redaction.
+- Blocked: authentication, tenant/member/ACL/quota, RBAC and tenant-denial matrices, LLM fact extraction, and default log redaction.
 - Namespace, session, and user fields are logical scopes. They do not establish authentication, authorization, ACL, or tenant isolation.
 
 ## Benchmark Boundary
