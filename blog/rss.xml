@@ -5,7 +5,7 @@
     <link>https://cortrix.ai/blog/</link>
     <description>Cortrix product updates and practical readings on semantic systems, retrieval, and agent memory.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://cortrix.ai/blog/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Cortrix RC2: 24.4% higher FiQA recall, with Apache 2.0</title>
@@ -23,7 +23,7 @@
       <description>On 840 CUAD questions, AI found 70%-80% of the clause text legal experts marked in about 10 seconds each; with our query settings, Semantic Storage cut Haiku&#39;s false alarms by 28%.</description>
       <dc:creator>Scott</dc:creator>
       <category>Inside Cortrix</category>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>Agent First Design: When a Call Fails, the Error Should Tell the Agent What to Do Next | Semantic Tech</title>
