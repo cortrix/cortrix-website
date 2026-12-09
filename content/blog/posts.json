@@ -2,6 +2,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2026-12-09",
+    "slug": "ai-first-pass-contracts",
+    "title": "Let AI Take the First Pass Through Your Contracts: What a Law Firm Saves | Semantic Tech",
+    "description": "On 840 CUAD questions, AI found 70%-80% of the clause text legal experts marked in about 10 seconds each; with our query settings, Semantic Storage cut Haiku's false alarms by 28%.",
+    "topic": "Inside Cortrix",
+    "bodyFile": "ai-first-pass-contracts.html",
+    "readMinutes": 23,
+    "image": "/assets/blog/ai-first-pass-contracts/cover-en.png",
+    "imageAlt": "Article cover: Cortrix Real Problems, Let AI take the first pass through contracts, with a stack of contract pages and one clause highlighted in orange",
+    "sourceKind": "Public evidence",
+    "sourceLabel": "CUAD reproduction package",
+    "sourceDescription": "The scripts, the list of 840 questions and the per-question results behind this article, with steps to rerun any of the questions.",
+    "sourceUrl": "https://github.com/cortrix/cortrix-benchmarks/tree/main/benchmarks/cuad-clause-finding"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2026-11-11",
     "slug": "agent-first-error-next-step",
     "title": "Agent First Design: When a Call Fails, the Error Should Tell the Agent What to Do Next | Semantic Tech",
