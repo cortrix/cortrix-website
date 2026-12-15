@@ -282,6 +282,24 @@
     });
   }
 
+  // --- Intro video: load the YouTube player only after a click ---
+  document.querySelectorAll('[data-intro-video]').forEach(root => {
+    const facade = root.querySelector('.intro-video-facade');
+    const frame = root.querySelector('.intro-video-frame');
+    if (!facade || !frame) return;
+    const load = () => {
+      const player = document.createElement('iframe');
+      player.src = 'https://www.youtube-nocookie.com/embed/3XHiTM0E294?autoplay=1&rel=0';
+      player.title = 'Semantic storage for AI agents, in 60 seconds';
+      player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.allowFullscreen = true;
+      facade.replaceWith(player);
+      player.focus();
+    };
+    facade.addEventListener('click', load, { once: true });
+  });
+
   // Keep content visible without requiring scrolling or an observer callback.
 
 })();
