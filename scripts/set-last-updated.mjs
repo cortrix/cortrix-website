@@ -15,6 +15,7 @@ const pages = [
   'compare/index.html',
   'benchmark/index.html',
   'compare/semantic-storage-vs-vector-database/index.html',
+  'compare/agent-memory-vs-semantic-storage/index.html',
 ];
 for (const page of pages) {
   const file = path.join(root, page);

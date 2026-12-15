@@ -22,6 +22,7 @@ Canonical evidence states: Verified, Present in source - review required, Not es
 - Home: https://cortrix.ai/
 - Semantic storage guide: https://cortrix.ai/semantic-storage/
 - Semantic storage vs. vector database: https://cortrix.ai/compare/semantic-storage-vs-vector-database/
+- Agent memory vs. semantic storage: https://cortrix.ai/compare/agent-memory-vs-semantic-storage/
 - For builders: https://cortrix.ai/for-builders/
 - Benchmark: https://cortrix.ai/benchmark/
 - Project updates: https://cortrix.ai/community/
