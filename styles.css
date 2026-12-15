@@ -395,6 +395,12 @@ code {
   font-size: 12px;
   opacity: .7;
 }
+.intro-video-caption small a {
+  margin-left: 6px;
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .guide-video { margin: 28px 0 32px; }
 .guide-video .intro-video { margin: 0; max-width: 900px; }
 
