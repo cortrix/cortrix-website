@@ -289,7 +289,7 @@
     if (!facade || !frame) return;
     const load = () => {
       const player = document.createElement('iframe');
-      player.src = 'https://www.youtube.com/embed/3XHiTM0E294?autoplay=1&rel=0';
+      player.src = 'https://www.youtube.com/embed/DS8muqkEi50?autoplay=1&rel=0';
       player.title = 'Semantic storage for AI agents, in 60 seconds';
       player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       player.referrerPolicy = 'strict-origin-when-cross-origin';
