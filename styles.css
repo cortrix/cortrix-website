@@ -221,7 +221,7 @@ code {
   position: relative;
   min-height: 100vh;
   display: flex; align-items: center; justify-content: center;
-  padding: calc(var(--nav-h) + 40px) 24px 80px;
+  padding: calc(var(--nav-h) + 28px) 24px 80px;
   overflow: hidden;
 }
 .hero-bg {
@@ -235,17 +235,18 @@ code {
   max-width: var(--max-w);
 }
 .hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, .52fr);
-  gap: 48px;
-  align-items: center;
+  display: block;
 }
 .hero-copy {
-  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 .hero-badges {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   margin: 0 0 28px;
 }
@@ -271,119 +272,122 @@ code {
   margin-bottom: 16px;
 }
 .hero h1 {
-  font-size: clamp(54px, 5.8vw, 76px);
+  font-size: clamp(40px, 4.4vw, 62px);
   font-weight: 800;
   line-height: .98;
   letter-spacing: 0;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   color: #FFFFFF;
 }
 .hero h1 span {
-  display: block;
+  display: inline;
   white-space: nowrap;
-}
-.hero-positioning {
-  margin-bottom: 14px;
-  color: var(--c-primary-h);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0;
 }
 .hero-sub {
   font-size: 20px;
   color: var(--c-text-muted);
-  max-width: 690px;
-  margin: 0 0 34px;
+  max-width: 760px;
+  margin: 0 auto 22px;
   line-height: 1.65;
 }
 .hero-sub strong { color: var(--c-text); }
 .hero-actions {
   display: flex;
   gap: 16px;
-  justify-content: flex-start;
+  justify-content: center;
   flex-wrap: wrap;
 }
 .hero-stats {
   display: flex; justify-content: center; gap: 48px;
   flex-wrap: wrap;
 }
-.hero-proof-card {
-  padding: 30px;
-  border: 1px solid rgba(255, 100, 5, .3);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, rgba(19, 27, 42, .96), rgba(14, 18, 33, .96)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 38px);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, .32);
+/* --- Intro video facade --- */
+.intro-video {
+  width: min(900px, 100%);
+  margin: 6px auto 26px;
+  text-align: left;
 }
-.proof-card-header {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 22px;
+.intro-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 100, 5, .35);
+  background: #000;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 6px rgba(255, 100, 5, .06);
 }
-.proof-card-header span {
-  color: var(--c-accent);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .08em;
+.intro-video-frame img,
+.intro-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
 }
-.proof-card-header strong {
+.intro-video-frame img { object-fit: cover; }
+.intro-video-facade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
   color: #fff;
-  font-size: 22px;
-  line-height: 1.2;
 }
-.proof-steps {
-  list-style: none;
-  display: grid;
-  gap: 12px;
-  counter-reset: proof;
-}
-.proof-steps li {
+.intro-video-pill {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 12px 14px;
-  border: 1px solid rgba(148, 163, 184, .2);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, .03);
-  color: var(--c-text);
-  font-size: 14px;
-  font-weight: 700;
+  padding: 10px 18px 10px 10px;
+  border-radius: 999px;
+  background: rgba(11, 15, 25, .78);
+  border: 1px solid rgba(255, 255, 255, .12);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
 }
-.proof-steps span {
-  color: var(--c-accent);
-  font-family: var(--font-mono);
-  font-size: 13px;
+.intro-video-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.proof-flow-card {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 20px;
+.intro-video-icon::after {
+  content: "";
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent #fff;
 }
-.proof-flow-card div {
-  min-height: 116px;
-  padding: 14px;
-  border: 1px solid rgba(20, 184, 166, .24);
-  border-radius: var(--radius);
-  background: rgba(20, 184, 166, .07);
+.intro-video-facade:hover .intro-video-icon { background: var(--c-primary-h); }
+.intro-video-facade:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: -3px;
 }
-.proof-flow-card strong {
-  display: block;
-  color: #b8fff4;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-}
-.proof-flow-card span {
-  display: block;
-  margin-top: 8px;
+.intro-video-caption {
+  margin-top: 12px;
   color: var(--c-text-muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 14px;
 }
+.intro-video-caption strong { color: var(--c-text); font-weight: 600; }
+.intro-video-caption small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: .7;
+}
+.guide-video { margin: 28px 0 32px; }
+.guide-video .intro-video { margin: 0; }
 
 .stat { text-align: center; }
 .stat-value {
@@ -1835,29 +1839,39 @@ code {
     overflow-wrap: anywhere;
   }
 
-  .hero-layout {
-    grid-template-columns: 1fr;
-    gap: 34px;
+  .intro-video-pill {
+    left: 10px;
+    bottom: 10px;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    font-size: 12px;
+  }
+  .intro-video-icon { width: 28px; height: 28px; }
+  .intro-video-icon::after {
+    margin-left: 3px;
+    border-width: 6px 0 6px 10px;
   }
   .hero-copy {
     max-width: 100%;
+    align-items: stretch;
+    text-align: left;
   }
   .hero h1 {
     max-width: 100%;
     font-size: clamp(38px, 10.5vw, 48px);
   }
   .hero h1 span {
+    display: block;
     white-space: normal;
   }
   .hero-sub {
     max-width: 100%;
+    margin: 0 0 22px;
     font-size: 18px;
   }
-  .hero-proof-card {
-    padding: 24px;
-  }
-  .proof-flow-card {
-    grid-template-columns: 1fr;
+  .hero-badges,
+  .hero-actions {
+    justify-content: flex-start;
   }
   .footer-inner {
     grid-template-columns: 1fr;
@@ -2572,4 +2586,19 @@ code {
   .hero-layout { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { font-size: clamp(44px, 6vw, 64px); }
   .hero h1 span { white-space: normal; }
+}
+
+@media (max-width: 400px) {
+  .intro-video-pill {
+    padding: 4px;
+    gap: 0;
+  }
+  .intro-video-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
