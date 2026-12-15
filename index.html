@@ -389,7 +389,7 @@
         <div class="agent-quickstart-copy">
           <span class="eyebrow-tag">Agent-assisted local setup</span>
           <h3>Install Cortrix with your AI Agent</h3>
-          <p>Copy one version-pinned setup brief. Your agent checks the local prerequisites, starts the loopback-only Docker stack, runs a real reranked query, and returns a verification report.</p>
+          <p>Copy one setup brief. It installs the latest commit on the main branch; Cortrix has no stable release yet. Your agent checks the local prerequisites, starts the loopback-only Docker stack, runs a real reranked query, and returns a verification report.</p>
           <div class="agent-quickstart-badges" aria-label="Agent-assisted setup boundaries">
             <span>Local only</span>
             <span>No LLM key required</span>
@@ -409,23 +409,23 @@
               <span>Agent task</span>
               <button class="copy-btn" data-target="agent-setup-prompt" aria-label="Copy Agent Setup Prompt">Copy</button>
             </div>
-            <pre id="agent-setup-prompt"><code>Install Cortrix locally under the cortrix-agent-quickstart/v1 contract at:
+            <pre id="agent-setup-prompt"><code>Install Cortrix locally under the cortrix-agent-quickstart/v2 contract at:
 https://cortrix.ai/agent-quickstart.txt
 
-Use only https://github.com/cortrix/cortrix.git at release v1.0.0-rc.2 and expected commit d298d6b7e64c67551f567e7cddd514bae1adb57b.
+Use only https://github.com/cortrix/cortrix.git on the main branch, at whatever commit main points to at install time. Record the full commit. Cortrix has no stable release yet, and main changes over time.
 
 Work only in a new local directory. Before changing state, verify Git, Docker, Docker Compose, curl, available disk, required network access, and that 127.0.0.1:8420 is available. Stop and report if preflight fails or the target directory already exists.
 
 Do not use sudo, install system dependencies, request secrets, change firewall or network settings, expose a non-loopback port, disable ONNX, embedding, reranking, readiness or integrity checks, or delete existing Docker resources.
 
-Follow the contract's exact clone, identity, Compose, readiness and reranked-query steps. Leave the verified service running. Return the required PASS or FAIL report, and mark PASS only when every contract assertion succeeds.</code></pre>
+Follow the contract's exact clone, branch check, Compose, readiness and reranked-query steps. Leave the verified service running. Return the required PASS or FAIL report, and mark PASS only when every contract assertion succeeds.</code></pre>
           </div>
         </details>
       </div>
       <div class="quickstart-manual-heading">
         <span class="eyebrow-tag">Manual path</span>
         <h3>Run it yourself</h3>
-        <p>Use the same loopback-only Docker path directly in your terminal.</p>
+        <p>Use the same loopback-only Docker path directly in your terminal. It installs the latest commit on the main branch, not a stable release.</p>
       </div>
       <div class="quickstart-steps">
         <div class="step">
@@ -437,9 +437,9 @@ Follow the contract's exact clone, identity, Compose, readiness and reranked-que
                 <span>Terminal</span>
                 <button class="copy-btn" data-target="code-1" aria-label="Copy to clipboard">Copy</button>
               </div>
-              <pre id="code-1"><code>git clone --branch v1.0.0-rc.2 --depth 1 https://github.com/cortrix/cortrix.git
+              <pre id="code-1"><code>git clone --branch main --depth 1 https://github.com/cortrix/cortrix.git
 cd cortrix
-test "$(git rev-parse HEAD)" = "d298d6b7e64c67551f567e7cddd514bae1adb57b" || exit 1
+git rev-parse HEAD   # record this commit
 CORTRIX_SOURCE_REVISION="$(git rev-parse HEAD)" \
   docker compose -f deploy/docker-compose.yml up --build --wait</code></pre>
             </div>
