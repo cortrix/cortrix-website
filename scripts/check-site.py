@@ -158,7 +158,9 @@ article_pages = [file for file in pages if file.parent.parent == (ROOT / "blog")
 require(len(article_pages) == len(posts), "Generated Blog article page count differs from post count")
 for post in posts:
     body = (ROOT / "content/blog" / post["bodyFile"]).read_text()
-    require(len(re.sub(r"<[^>]+>", " ", body).split()) > 650, f"{post['slug']}: incomplete article")
+    # Short announcement posts (readMinutes <= 2) only need to be a complete short note.
+    minimum_words = 150 if post.get("readMinutes", 99) <= 2 else 650
+    require(len(re.sub(r"<[^>]+>", " ", body).split()) > minimum_words, f"{post['slug']}: incomplete article")
     if post["kind"] == "paper":
         require(not re.search(r"/assets/blog/figures/[^\"]+\.(?:png|jpg|jpeg)", body), f"{post['slug']}: unexpected paper image")
 

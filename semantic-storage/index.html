@@ -83,6 +83,47 @@
     }
   ]
 }</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://cortrix.ai/semantic-storage/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is semantic storage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a vector database the same as semantic storage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A vector database or index stores embeddings and ranks candidates by vector distance or similarity. It is one retrieval method. The score alone does not establish identity, source quality, or whether a record is current."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does semantic storage guarantee correct answers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Structure and retrieval do not make a source true. An extracted relationship can be wrong, a document can be outdated, and a model can draw a conclusion its evidence does not support. Keeping the evidence inspectable helps you investigate those problems; it does not remove the need for evaluation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Cortrix ready for production?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Cortrix is in active pre-release, and the maturity of each interface needs to be checked separately. Authentication, authorization, and production readiness are not established by this guide."
+      }
+    }
+  ]
+}
+  </script>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/assets/blog/blog.css">
 <link rel="stylesheet" href="/assets/semantic-guide.css">
@@ -130,8 +171,9 @@
   </div>
 </nav>
 <!-- include:site-header:end -->
-<main id="main-content" class="semantic-guide section"><div class="container"><div class="guide-inner"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Semantic Storage</li></ol></nav><header><p class="guide-label">A practical guide</p><h1>What is semantic storage?</h1></header><article class="guide-body">
+<main id="main-content" class="semantic-guide section"><div class="container"><div class="guide-inner"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Semantic Storage</li></ol></nav><header><p class="guide-label">A practical guide</p><h1>What is semantic storage?</h1><p class="page-updated">Last updated: <time datetime="2026-12-17" data-last-updated>2026-12-17</time></p></header><article class="guide-body">
 <p class="guide-definition">Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it.</p>
+<p class="answer-first">In practice that means keeping source documents, stable identifiers, and retrieval indexes connected, so every result can be traced back to the passage it came from.</p>
 <p>This guide explains semantic storage as an architectural approach. The goal is to connect stored material with enough context for an application to find relevant information and inspect what it has found. Implementations can combine documents, structured records, vector or keyword indexes, and graph relationships in different ways.</p>
 <div class="guide-video">
 <div class="intro-video" data-intro-video>
@@ -144,7 +186,7 @@
 <p class="intro-video-caption"><strong>Semantic storage for AI agents, in 60 seconds</strong><br>How Cortrix stores documents by meaning, finds the passage that answers with hybrid search and reranking, and runs on your own machine.<small>The video loads from YouTube only after you click play. <a href="https://www.youtube.com/watch?v=DS8muqkEi50" target="_blank" rel="noopener">Watch on YouTube</a></small></p>
 </div>
 </div>
-<nav class="guide-contents" aria-label="Guide contents"><a href="#example">A practical example</a><a href="#components">What the system keeps</a><a href="#related-concepts">Related concepts</a><a href="#limits">Limits</a><a href="#cortrix">Where Cortrix fits</a></nav>
+<nav class="guide-contents" aria-label="Guide contents"><a href="#example">A practical example</a><a href="#components">What the system keeps</a><a href="#related-concepts">Related concepts</a><a href="#limits">Limits</a><a href="#cortrix">Where Cortrix fits</a><a href="#faq">FAQ</a></nav>
 
 <section id="example"><h2>Start with a question your data should answer</h2>
 <p>Imagine asking an agent why a deployment failed last week. A runbook describes the expected procedure. A ticket records an exception. A later note corrects the team's first diagnosis.</p>
@@ -165,6 +207,7 @@
 <tr><th scope="row">Agent memory</th><td>Retaining information or experience for a future interaction.</td><td>Memory storage can use semantic retrieval, but relevance does not establish that an old memory is valid for a new task.</td></tr>
 </tbody></table></div>
 <p>For example, a RAG application retrieves external material and uses it during generation. Its data layer has to keep that material current and preserve a way to inspect the sources. Choosing a retrieval method is one part of that design.</p>
+<p>See also: <a href="/compare/semantic-storage-vs-vector-database/">Semantic storage vs. vector database</a> and <a href="/compare/agent-memory-vs-semantic-storage/">Agent memory vs. semantic storage</a>.</p>
 <p>An agent memory system has a different responsibility: deciding what to retain for later use. A record of an earlier mistake may be useful, but it also needs enough context to show when that lesson applies.</p></section>
 
 <section id="workflow-terms"><h2>Agent storage, context storage, and memory storage</h2>
@@ -180,6 +223,12 @@
 <p>You can <a href="/for-builders/">try a local Docker evaluation</a>, inspect the <a href="/#architecture">architecture overview</a>, or read the <a href="/benchmark/">published retrieval benchmarks</a>. Those results concern their stated retrieval tasks and measurement scope; they do not establish memory quality or production readiness.</p>
 <p>Authentication, authorization, and production readiness are not established by this guide. The <a href="/docs/llms/">public evidence guide</a> keeps the current source references and capability limits together.</p></section>
 
+
+<section id="faq"><h2>FAQ</h2>
+<div class="faq-item"><h3>What is semantic storage?</h3><p>Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it.</p></div>
+<div class="faq-item"><h3>Is a vector database the same as semantic storage?</h3><p>A vector database or index stores embeddings and ranks candidates by vector distance or similarity. It is one retrieval method. The score alone does not establish identity, source quality, or whether a record is current.</p></div>
+<div class="faq-item"><h3>Does semantic storage guarantee correct answers?</h3><p>Structure and retrieval do not make a source true. An extracted relationship can be wrong, a document can be outdated, and a model can draw a conclusion its evidence does not support. Keeping the evidence inspectable helps you investigate those problems; it does not remove the need for evaluation.</p></div>
+<div class="faq-item"><h3>Is Cortrix ready for production?</h3><p>Cortrix is in active pre-release, and the maturity of each interface needs to be checked separately. Authentication, authorization, and production readiness are not established by this guide.</p></div></section>
 
 </article></div></div></main>
 <footer class="footer">

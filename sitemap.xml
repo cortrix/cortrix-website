@@ -3,6 +3,9 @@
   <url><loc>https://cortrix.ai/</loc></url>
   <url><loc>https://cortrix.ai/for-builders/</loc></url>
   <url><loc>https://cortrix.ai/semantic-storage/</loc></url>
+  <url><loc>https://cortrix.ai/compare/</loc></url>
+  <url><loc>https://cortrix.ai/compare/semantic-storage-vs-vector-database/</loc></url>
+  <url><loc>https://cortrix.ai/compare/agent-memory-vs-semantic-storage/</loc></url>
   <url><loc>https://cortrix.ai/benchmark/</loc></url>
   <url><loc>https://cortrix.ai/community/</loc></url>
   <url><loc>https://cortrix.ai/docs/llms/</loc></url>
@@ -11,6 +14,7 @@
   <url><loc>https://cortrix.ai/blog/</loc></url>
   <url><loc>https://cortrix.ai/blog/rss.xml</loc></url>
   <url><loc>https://cortrix.ai/blog/cortrix-rc2-release/</loc></url>
+  <url><loc>https://cortrix.ai/blog/semantic-storage-vs-vector-database/</loc></url>
   <url><loc>https://cortrix.ai/blog/ai-first-pass-contracts/</loc></url>
   <url><loc>https://cortrix.ai/blog/agent-first-error-next-step/</loc></url>
   <url><loc>https://cortrix.ai/blog/semantic-tech-insights-2026-w45/</loc></url>

@@ -65,6 +65,47 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://cortrix.ai/benchmark/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does the Cortrix benchmark measure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Retrieval quality only. This benchmark does not claim server performance, third-party product superiority, business outcome gains, memory quality, audit coverage, security properties, or end-to-end RAG answer quality."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which corpora and queries were used?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SciFact, NFCorpus, and FiQA evaluate every judged test query. Quora uses the first 2,000 of 10,000 judged queries against all 522,931 documents, so it is explicitly not a full-query-set result."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Were these results independently rerun?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. These are maintainer-reported measurements, not an independent rerun. A completed independent public rerun and independent per-query recomputation are not yet published."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I rank the four corpus results against each other?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. They are different configurations, not a cross-corpus ranking. The four winners do not share one profile, so this is not a uniform Full Stack comparison or a cross-release comparison."
+      }
+    }
+  ]
+}
+  </script>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/benchmark/preview.css">
@@ -117,7 +158,9 @@
         <div class="page-kicker">Benchmark</div>
         <h1>Cortrix retrieval benchmarks</h1>
         <p class="benchmark-intro">Measured retrieval results for Cortrix semantic storage across four BEIR corpora, with source records and query scope.</p>
+        <p class="answer-first">On four public BEIR corpora, the best measured Cortrix configuration reached nDCG@10 of 0.7784 on SciFact, 0.3772 on NFCorpus, 0.3156 on FiQA, and 0.5003 on Quora (first 2,000 queries). No single configuration won all four corpora, and these are maintainer-reported results, not an independent rerun.</p>
         <p class="benchmark-meta">August 2026 · Recall@10 and nDCG@10 · Public result bundle</p>
+        <p class="page-updated">Last updated: <time datetime="2026-12-17" data-last-updated>2026-12-17</time></p>
         <div class="benchmark-hero-actions">
           <a href="#results" class="btn btn-primary btn-lg">View Results</a>
           <a href="#methodology" class="btn btn-outline btn-lg">View Methodology</a>
@@ -299,6 +342,15 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+    <section class="section" id="faq">
+      <div class="container faq-wrap">
+        <h2 class="section-title">FAQ</h2>
+<div class="faq-item"><h3>What does the Cortrix benchmark measure?</h3><p>Retrieval quality only. This benchmark does not claim server performance, third-party product superiority, business outcome gains, memory quality, audit coverage, security properties, or end-to-end RAG answer quality.</p></div>
+<div class="faq-item"><h3>Which corpora and queries were used?</h3><p>SciFact, NFCorpus, and FiQA evaluate every judged test query. Quora uses the first 2,000 of 10,000 judged queries against all 522,931 documents, so it is explicitly not a full-query-set result.</p></div>
+<div class="faq-item"><h3>Were these results independently rerun?</h3><p>No. These are maintainer-reported measurements, not an independent rerun. A completed independent public rerun and independent per-query recomputation are not yet published.</p></div>
+<div class="faq-item"><h3>Can I rank the four corpus results against each other?</h3><p>No. They are different configurations, not a cross-corpus ranking. The four winners do not share one profile, so this is not a uniform Full Stack comparison or a cross-release comparison.</p></div>
       </div>
     </section>
   </main>
