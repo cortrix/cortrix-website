@@ -1,0 +1,17 @@
+[
+  { "path": "x", "target": "https://cortrix.ai/" },
+  { "path": "li", "target": "https://cortrix.ai/" },
+  { "path": "fb", "target": "https://cortrix.ai/" },
+  { "path": "yt", "target": "https://cortrix.ai/" },
+  { "path": "wx", "target": "https://cortrix.ai/" },
+  { "path": "xhs", "target": "https://cortrix.ai/" },
+  { "path": "zh", "target": "https://cortrix.ai/" },
+  { "path": "ks", "target": "https://cortrix.ai/" },
+  { "path": "osc", "target": "https://cortrix.ai/" },
+  { "path": "gh", "target": "https://cortrix.ai/" },
+  { "path": "x-scott", "target": "https://cortrix.ai/" },
+  { "path": "li-scott", "target": "https://cortrix.ai/" },
+  { "path": "fb-scott", "target": "https://cortrix.ai/" },
+  { "path": "wx-dataer", "target": "https://cortrix.ai/" },
+  { "path": "blog-scott", "target": "https://cortrix.ai/" }
+]

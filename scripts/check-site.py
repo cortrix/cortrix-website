@@ -73,7 +73,8 @@ canonical_urls = set()
 sitemap = {node.text for node in ET.parse(ROOT / "sitemap.xml").findall(".//{*}loc")}
 for file in ROOT.rglob("*.html"):
     rel = file.relative_to(ROOT)
-    if any(part in SKIP for part in rel.parts):
+    if any(part in SKIP for part in rel.parts) or rel.parts[0] == "r":
+        # r/ holds channel entry pages (see scripts/build-channel-entries.mjs).
         continue
     source = file.read_text()
     page = Page(source)

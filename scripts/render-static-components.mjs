@@ -19,7 +19,8 @@ async function findPageFiles(directory) {
         || entry.name === '.vercel'
         || entry.name === 'node_modules'
         || entryPath === path.join(projectRoot, 'content')
-        || entryPath === path.join(projectRoot, 'components')) {
+        || entryPath === path.join(projectRoot, 'components')
+        || entryPath === path.join(projectRoot, 'r')) {
       continue;
     }
 
