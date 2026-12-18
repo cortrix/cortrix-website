@@ -90,3 +90,18 @@ python3 scripts/check-site.py
 The /semantic-storage/ page explains the concept independently from the Blog. Keep its definition scoped to this guide and describe current Cortrix capabilities using the product evidence pages. It is linked from the shared navigation, footer, and relevant article text. Architecture follows Semantic Storage in the primary navigation and also remains available from the homepage and footer.
 
 The Blog uses the homepage color tokens. Its five research notes are Scott’s personal interpretations of research, not descriptions of papers being implemented in Cortrix; release updates use a separate description and source treatment. The contents list can be expanded when needed. Images open in a page dialog with a close button and Escape support; article titles and reading links continue to navigate to the article.
+
+## Channel entry pages
+
+Cloudflare Web Analytics records page views but not query strings, so UTM parameters cannot tell channels apart. Each channel instead gets its own path under `/r/`, for example `/r/x/`. A post links to that path; the page loads the same Cloudflare beacon as the homepage, then forwards the visitor to the target. A server-side redirect would not load the beacon, so the pages are real HTML.
+
+Entries are listed in `content/channel-entries.json`. Each entry has a `path` (lowercase letters, digits, and hyphens, with `/` for nesting) and a `target` that must start with `https://cortrix.ai/`. Generate or verify the pages with:
+
+```bash
+node scripts/build-channel-entries.mjs
+node scripts/build-channel-entries.mjs --check
+```
+
+To add a per-article entry, append an object such as `{ "path": "x/contract-review", "target": "https://cortrix.ai/blog/<article-slug>/" }`, run the generator, and commit the new `r/` page. Entries removed from the manifest are reported but their files must be deleted by hand.
+
+The pages carry `noindex`, are disallowed in `robots.txt`, and are left out of the sitemap and `llms.txt`. The site checks skip the `r/` directory. Redirect timing is 800 ms after the beacon script loads, with a 2.5 second fallback; visitors without JavaScript are sent by a meta refresh. Whether Cloudflare records the visit can only be confirmed after deployment, in the Web Analytics dashboard.

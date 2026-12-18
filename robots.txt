@@ -34,6 +34,7 @@ Disallow: /content/
 Disallow: /components/
 Disallow: /scripts/
 Disallow: /tests/
+Disallow: /r/
 
 Sitemap: https://cortrix.ai/sitemap.xml
 Sitemap: https://cortrix.ai/docs/sitemap.xml
