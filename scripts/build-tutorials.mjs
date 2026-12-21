@@ -52,6 +52,8 @@ function isIsoDate(value) {
     && !Number.isNaN(Date.parse(value));
 }
 
+const cjkPattern = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+
 function validatePages(rawPages) {
   if (!Array.isArray(rawPages)) {
     throw new Error('pages.json must contain an array');
@@ -73,6 +75,9 @@ function validatePages(rawPages) {
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw.slug)) {
       throw new Error(`${where}.slug must be a lowercase URL slug`);
+    }
+    for (const field of ['title', 'description']) {
+      if (cjkPattern.test(raw[field])) throw new Error(`${where}.${field} must be English; CJK text is allowed only in code blocks`);
     }
     if (slugs.has(raw.slug)) throw new Error(`Duplicate slug: ${raw.slug}`);
     slugs.add(raw.slug);
@@ -136,6 +141,12 @@ async function loadSources(pages) {
     if (body.trim() === '') throw new Error(`content/tutorials/${page.slug}.html is empty`);
     if (/<h1[\s>]/i.test(body)) {
       throw new Error(`content/tutorials/${page.slug}.html must not contain an h1; the page title is rendered by the generator`);
+    }
+    // Page prose is English. CJK text may appear only inside <pre> blocks, where it is recorded data
+    // (commands and outputs copied from the run), never in headings, paragraphs, lists or tables.
+    const prose = body.replace(/<pre\b[\s\S]*?<\/pre>/gi, ' ');
+    if (cjkPattern.test(prose)) {
+      throw new Error(`content/tutorials/${page.slug}.html has CJK text outside a <pre> block; only recorded commands and outputs may contain it`);
     }
     let evidence = null;
     if (page.evidence) {
