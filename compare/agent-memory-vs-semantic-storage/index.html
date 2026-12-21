@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Memory vs. Semantic Storage | Cortrix</title>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://cortrix.ai/compare/agent-memory-vs-semantic-storage/">
+<meta name="description" content="Agent memory holds what an agent writes down for itself to use later. Semantic storage holds documents and where they came from. How the two differ.">
+<meta property="og:title" content="Agent Memory vs. Semantic Storage | Cortrix">
+<meta property="og:description" content="Agent memory holds what an agent writes down for itself to use later. Semantic storage holds documents and where they came from. How the two differ.">
+<meta property="og:url" content="https://cortrix.ai/compare/agent-memory-vs-semantic-storage/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://cortrix.ai/assets/compare/agent-memory-vs-semantic-storage-cover-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two inputs flow into one agent: short memory notes labeled fact, preference and event, one retired and greyed out, and a stack of source documents with a highlighted passage.">
+<meta name="twitter:title" content="Agent Memory vs. Semantic Storage | Cortrix">
+<meta name="twitter:description" content="Agent memory holds what an agent writes down for itself to use later. Semantic storage holds documents and where they came from. How the two differ.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cortrix.ai/assets/compare/agent-memory-vs-semantic-storage-cover-en.png">
+<meta name="twitter:image:alt" content="Two inputs flow into one agent: short memory notes labeled fact, preference and event, one retired and greyed out, and a stack of source documents with a highlighted passage.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://cortrix.ai/compare/agent-memory-vs-semantic-storage/#article",
+      "headline": "Agent memory vs. semantic storage: what's the difference?",
+      "name": "Agent Memory vs. Semantic Storage | Cortrix",
+      "description": "Agent memory holds what an agent writes down for itself to use later. Semantic storage holds documents and where they came from. How the two differ.",
+      "url": "https://cortrix.ai/compare/agent-memory-vs-semantic-storage/",
+      "inLanguage": "en",
+      "dateModified": "2026-12-17",
+      "author": {
+        "@type": "Organization",
+        "name": "Cortrix",
+        "url": "https://cortrix.ai/"
+      },
+      "publisher": {
+        "@id": "https://cortrix.ai/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://cortrix.ai/#website"
+      },
+      "mainEntityOfPage": "https://cortrix.ai/compare/agent-memory-vs-semantic-storage/"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://cortrix.ai/compare/agent-memory-vs-semantic-storage/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is agent memory the same as RAG or semantic storage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. RAG and semantic storage work with documents: they retrieve passages from source material and hand them to the model with their sources. Agent memory works with what the agent wrote down for itself: user preferences, confirmed facts, things that happened. They hold different things, and they use different rules for deciding when a record is no longer valid."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should an agent store what it learned in memory or in documents?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If it only matters for one user or one session, store it as memory. If the team shares it, others need to check it, or it has to be traced back to an original, put it in a document. The test is who will use it later and whether it needs a source."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you stop an agent from relying on outdated memories?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Retire a memory when the situation changes instead of deleting it, so you can still see what the agent relied on at the time, and give event memories less weight as they age. When memory and a sourced document disagree, let the agent see both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can memory and semantic storage live in the same system?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. In Cortrix, for example, memories and documents sit in the same namespace, with memory as its own type of record: a document query returns documents, and memory has its own search endpoint."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cortrix.ai/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Compare",
+          "item": "https://cortrix.ai/compare/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Agent memory vs. semantic storage",
+          "item": "https://cortrix.ai/compare/agent-memory-vs-semantic-storage/"
+        }
+      ]
+    }
+  ]
+}</script>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+<link rel="stylesheet" href="/assets/semantic-guide.css">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+</head>
+<body>
+<a class="blog-skip-link" href="#main-content">Skip to content</a>
+<!-- include:site-header:start -->
+<nav class="nav" id="nav" aria-label="Primary navigation">
+  <div class="nav-inner container">
+    <a href="/" class="nav-logo" aria-label="Cortrix home">
+      <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+      <span class="logo-text">Cortrix</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/semantic-storage/">Semantic Storage</a></li>
+      <li><a href="/#architecture">Architecture</a></li>
+      <li><a href="/#quickstart">Quick Start</a></li>
+      <li><a href="/for-builders/">For Builders</a></li>
+      <li><a href="/benchmark/">Benchmark</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/docs/">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a
+        href="https://github.com/cortrix/cortrix"
+        class="btn btn-primary social-link github-repo-stats"
+        target="_blank"
+        rel="noopener"
+        data-github-repo-stats
+        data-github-api="https://api.github.com/repos/cortrix/cortrix"
+        data-github-stars-fallback="/github-stars.json"
+        aria-label="Cortrix on GitHub"
+      >
+        <span>GitHub</span>
+        <span class="github-repo-stat" aria-hidden="true">
+          <span class="github-repo-stat-icon">★</span>
+          <span id="github-star-count"></span>
+        </span>
+      </a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<!-- include:site-header:end -->
+<main id="main-content" class="semantic-guide section"><div class="container"><div class="guide-inner"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare/">Compare</a></li><li aria-current="page">Agent memory vs. semantic storage</li></ol></nav><header><p class="guide-label">Comparison</p><h1>Agent memory vs. semantic storage: what's the difference?</h1><p class="page-updated">Last updated: <time datetime="2026-12-17" data-last-updated>2026-12-17</time></p></header><article class="guide-body">
+<nav class="guide-contents" aria-label="Page contents"><a href="#short-answer">Short answer</a><a href="#at-a-glance">The difference at a glance</a><a href="#together">How the two work together</a><a href="#goes-wrong">Where each one goes wrong</a><a href="#faq">FAQ</a><a href="#further-reading">Further reading</a></nav>
+
+<section id="short-answer"><h2>Short answer</h2>
+<p class="guide-definition">Agent memory is what an agent writes down for itself to use later: facts, preferences and events from earlier sessions, which it updates or retires as things change. Semantic storage keeps the documents and passages an application retrieves, along with where each one came from. Memory answers "what did we learn before?"; semantic storage answers "what do the sources say?" Many agent systems need both, and the two need different rules for deciding when a record is no longer valid.</p></section>
+
+<section id="at-a-glance"><h2>The difference at a glance</h2>
+<div class="guide-table" tabindex="0" role="region" aria-label="Agent memory compared with semantic storage"><table><thead><tr><th scope="col">Aspect</th><th scope="col">Agent memory</th><th scope="col">Semantic storage</th></tr></thead><tbody>
+<tr><th scope="row">Who writes it</th><td>The agent itself, during a conversation or task</td><td>People or pipelines that ingest documents</td></tr>
+<tr><th scope="row">What it holds</th><td>Short records: a user's preferences, confirmed facts, things that happened</td><td>Source documents, the passages cut from them, where each passage came from, and the indexes used to search them</td></tr>
+<tr><th scope="row">Who it belongs to</th><td>Usually one user, one session or one agent</td><td>Usually material shared by a team or an application</td></tr>
+<tr><th scope="row">How it goes stale</th><td>The world or the user changes: a preference shifts, an event is over</td><td>A document gets a new version that replaces the old one</td></tr>
+<tr><th scope="row">What happens to stale records</th><td>They're retired or given less weight, and kept so you can look back later</td><td>The current version is marked, and older versions can still be traced</td></tr>
+<tr><th scope="row">Where its source points</th><td>The session or interaction it came from</td><td>The document and passage it came from</td></tr>
+<tr><th scope="row">The question it answers</th><td>"What do we already know about this user or task?"</td><td>"What do the sources say about this?"</td></tr>
+</tbody></table></div>
+<p>The fourth and fifth rows are where the two differ most. A memory goes stale because the world or the user changed. A document goes stale because the material itself got a new version. That's why they need different rules for retiring old records.</p></section>
+
+<section id="together"><h2>How the two work together</h2>
+<p>Take a support agent. A customer, Acme, asks: "Why is our Create Order request failing?"</p>
+<ul>
+<li>The agent searches the documents first. A migration notice says the new version expects buyer_account_id and no longer accepts account_id. That's the evidence from semantic storage, with a source anyone can check.</li>
+<li>Then it checks memory. A conversation with Acme last month left a fact: "Acme still uses the v1 SDK, which sends account_id." That's context from memory, and it's only about this customer.</li>
+<li>With both, the agent can answer correctly: the error comes from the v1 SDK still sending the old field, so it points Acme to the migration notice and tells them to upgrade the SDK or change the field.</li>
+<li>Once Acme upgrades, the "still uses the v1 SDK" memory should be retired, not deleted. If someone later asks why the agent answered the way it did last month, the record is still there.</li>
+</ul>
+<p>With documents alone, the agent doesn't know which version Acme runs and can only give a generic answer. With memory alone, it knows Acme's situation but has no source to check against, and it won't notice when the API changes.</p></section>
+
+<section id="goes-wrong"><h2>Where each one goes wrong</h2>
+<p><strong>Old memories keep coming back.</strong> When memories are retrieved by similarity, one that stopped being true long ago can still rank near the top. A common approach is to retire a memory as soon as the situation changes, and to give event memories less weight as they age, while facts and preferences stay valid until someone changes them explicitly.</p>
+<p><strong>Memory and documents disagree.</strong> Say a memory records "this customer's limit is 100" and a new document sets it to 200. As a rule of thumb, for facts about the product and its rules, the sourced document wins; for facts about this user or this session, memory wins. When they conflict, it's better to hand the agent both, each with its source, than to pass along only one.</p>
+<p><strong>It's unclear where something belongs.</strong> If it only matters for one user or one task, make it a memory. If the team shares it, other people need to check it, or it has to be traced back to an original, put it in a document. Team knowledge that lives only in one agent's memory is invisible to other agents, and nobody can review it.</p></section>
+
+<section id="faq"><h2>FAQ</h2>
+<div class="faq-item"><h3>Is agent memory the same as RAG or semantic storage?</h3><p>No. RAG and semantic storage work with documents: they retrieve passages from source material and hand them to the model with their sources. Agent memory works with what the agent wrote down for itself: user preferences, confirmed facts, things that happened. They hold different things, and they use different rules for deciding when a record is no longer valid.</p></div>
+<div class="faq-item"><h3>Should an agent store what it learned in memory or in documents?</h3><p>If it only matters for one user or one session, store it as memory. If the team shares it, others need to check it, or it has to be traced back to an original, put it in a document. The test is who will use it later and whether it needs a source.</p></div>
+<div class="faq-item"><h3>How do you stop an agent from relying on outdated memories?</h3><p>Retire a memory when the situation changes instead of deleting it, so you can still see what the agent relied on at the time, and give event memories less weight as they age. When memory and a sourced document disagree, let the agent see both.</p></div>
+<div class="faq-item"><h3>Can memory and semantic storage live in the same system?</h3><p>Yes. In Cortrix, for example, memories and documents sit in the same namespace, with memory as its own type of record: a document query returns documents, and memory has <a href="https://github.com/cortrix/cortrix/blob/v1.0.0-rc.2/api/paths/memory.yaml" target="_blank" rel="noopener">its own search endpoint</a>.</p></div></section>
+
+<section id="further-reading"><h2>Further reading</h2>
+<ul>
+<li><a href="/semantic-storage/">What Is Semantic Storage?</a></li>
+<li><a href="/compare/semantic-storage-vs-vector-database/">Semantic storage vs. vector database</a></li>
+<li><a href="/compare/">Where semantic storage fits in an agent stack</a></li>
+</ul></section>
+
+</article></div></div></main>
+<footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-logo">
+          <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+          <div>
+            <span class="logo-text">Cortrix</span>
+            <div class="footer-slogan">Activate Data Brain</div>
+          </div>
+        </div>
+        <p>Open-source semantic storage built for AI agents.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+
+            <li><a href="/for-builders/">For Builders</a></li>
+            <li><a href="/semantic-storage/">Semantic Storage</a></li>
+            <li><a href="/#architecture">Architecture</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <ul>
+            <li><a href="/#quickstart">Quick Start</a></li>
+            <li><a href="/docs/">Documentation</a></li>
+            <li><a href="/docs/llms/">Agent-readable Docs</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Updates</h4>
+          <ul>
+            <li><a href="/community/">Project updates</a></li>
+            <li><a class="social-link" href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li><a href="/benchmark/">Benchmark</a></li>
+
+            <li><a href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">Source code</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Social</h4>
+          <ul>
+            <li><a class="social-link" href="https://github.com/cortrix/cortrix" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a class="social-link" href="https://www.linkedin.com/company/cortrix/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a class="social-link" href="https://x.com/Cortrix_AI" target="_blank" rel="noopener">X</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <p>&copy; 2026 Cortrix Contributors. Cortrix Core is licensed under Apache-2.0.</p>
+    </div>
+  </footer>
+<script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

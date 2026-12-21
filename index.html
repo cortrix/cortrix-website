@@ -292,7 +292,7 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
           </div>
           <h3>AI Interaction Memory</h3>
-          <p>Memory APIs and typed records are present in source. MEM02 fact extraction and security isolation are Blocked; user fields are logical scope, not authorization.</p>
+          <p>Memory APIs and typed records are present in source. LLM fact extraction is not supported yet, and tenant isolation is not verified; user fields are logical scope, not authorization.</p>
           <span class="feature-tag">Mixed status</span>
         </div>
 
@@ -577,7 +577,7 @@ docker compose -f deploy/docker-compose.yml down</code></pre>
             </tr>
             <tr>
               <td><span class="capability-link">AI Memory</span></td>
-              <td><span class="scope-pill current">Mixed status</span> typed records present; MEM02 extraction Blocked</td>
+              <td><span class="scope-pill current">Mixed status</span> typed records present; LLM fact extraction not supported yet</td>
               <td>Often handled as a separate memory service or custom store</td>
             </tr>
             <tr>
