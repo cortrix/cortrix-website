@@ -5,7 +5,7 @@
     <link>https://cortrix.ai/blog/</link>
     <description>Cortrix product updates and practical readings on semantic systems, retrieval, and agent memory.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://cortrix.ai/blog/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Cortrix RC2: 24.4% higher FiQA recall, with Apache 2.0</title>
@@ -23,7 +23,7 @@
       <description>We added a comparison page that answers a basic question: how is semantic storage different from a vector database?</description>
       <dc:creator>Scott</dc:creator>
       <category>Inside Cortrix</category>
-      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>Let AI Take the First Pass Through Your Contracts: What a Law Firm Saves | Semantic Tech</title>
