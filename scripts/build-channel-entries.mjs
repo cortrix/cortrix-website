@@ -19,6 +19,91 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
+const cardKeys = [
+  ['name', 'description'],
+  ['property', 'og:type'],
+  ['property', 'og:title'],
+  ['property', 'og:description'],
+  ['property', 'og:url'],
+  ['property', 'og:site_name'],
+  ['property', 'og:image'],
+  ['property', 'og:image:width'],
+  ['property', 'og:image:height'],
+  ['property', 'og:image:alt'],
+  ['name', 'twitter:card'],
+  ['name', 'twitter:site'],
+  ['name', 'twitter:title'],
+  ['name', 'twitter:description'],
+  ['name', 'twitter:image'],
+  ['name', 'twitter:image:alt'],
+];
+const requiredCardKeys = ['og:title', 'og:image'];
+
+function parseAttributes(tag) {
+  const attributes = {};
+  for (const match of tag.matchAll(/([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    // Values stay as written in the source HTML, so existing entities are never escaped twice.
+    // A value from a single quoted attribute may hold a raw double quote; make that safe.
+    attributes[match[1].toLowerCase()] = match[2] ?? match[3].replaceAll('"', '&quot;');
+  }
+  return attributes;
+}
+
+function extractCard(html) {
+  const card = new Map();
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    const attributes = parseAttributes(tag);
+    if (attributes.content === undefined) {
+      continue;
+    }
+    const key = attributes.property ?? attributes.name;
+    if (key && cardKeys.some(([, known]) => known === key) && !card.has(key)) {
+      card.set(key, attributes.content);
+    }
+  }
+  return card;
+}
+
+function targetFileCandidates(target) {
+  const pathname = new URL(target).pathname.replace(/^\/+/, '');
+  if (pathname === '' || pathname.endsWith('/')) {
+    return [`${pathname}index.html`];
+  }
+  return [`${pathname}/index.html`, pathname];
+}
+
+async function loadCard(entry) {
+  const candidates = targetFileCandidates(entry.target);
+  for (const candidate of candidates) {
+    const file = path.resolve(projectRoot, candidate);
+    if (!file.startsWith(projectRoot + path.sep)) {
+      throw new Error(`Target for ${entry.path} resolves outside the repository: ${entry.target}`);
+    }
+    let html;
+    try {
+      html = await readFile(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const card = extractCard(html);
+    for (const key of requiredCardKeys) {
+      if (!card.has(key)) {
+        throw new Error(`Target page ${candidate} for entry ${entry.path} is missing ${key}`);
+      }
+    }
+    card.set('og:url', `${siteUrl}r/${entry.path}/`);
+    return card;
+  }
+  throw new Error(`No page found for target ${entry.target} (entry ${entry.path}); looked for ${candidates.join(', ')}`);
+}
+
+function renderCard(card) {
+  return cardKeys
+    .filter(([, key]) => card.has(key))
+    .map(([attribute, key]) => `  <meta ${attribute}="${key}" content="${card.get(key)}">`)
+    .join('\n');
+}
+
 function validate(entries) {
   if (!Array.isArray(entries) || entries.length === 0) {
     throw new Error('channel-entries.json must be a non-empty array');
@@ -38,7 +123,7 @@ function validate(entries) {
   }
 }
 
-function renderPage(entry, beacon) {
+function renderPage(entry, beacon, card) {
   const target = escapeHtml(entry.target);
   const targetJson = JSON.stringify(entry.target).replaceAll('<', '\\u003c');
   return `<!DOCTYPE html>
@@ -48,6 +133,7 @@ function renderPage(entry, beacon) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redirecting to cortrix.ai</title>
   <meta name="robots" content="noindex">
+${renderCard(card)}
   <link rel="canonical" href="${target}">
   <link rel="stylesheet" href="/styles.css">
   <noscript><meta http-equiv="refresh" content="0; url=${target}"></noscript>
@@ -113,7 +199,7 @@ if (!beaconMatch) {
 
 const expected = new Map();
 for (const entry of entries) {
-  expected.set(path.join(outputDirectory, ...entry.path.split('/'), 'index.html'), renderPage(entry, beaconMatch[0]));
+  expected.set(path.join(outputDirectory, ...entry.path.split('/'), 'index.html'), renderPage(entry, beaconMatch[0], await loadCard(entry)));
 }
 
 const problems = [];
