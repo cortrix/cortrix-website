@@ -36,5 +36,7 @@
   <url><loc>https://cortrix.ai/blog/hipporag-knowledge-graphs-for-rag/</loc></url>
   <!-- generated:blog:end -->
 <!-- generated:tutorials:start -->
+  <url><loc>https://cortrix.ai/tutorials/</loc></url>
+  <url><loc>https://cortrix.ai/tutorials/first-calls-after-start/</loc></url>
   <!-- generated:tutorials:end -->
 </urlset>

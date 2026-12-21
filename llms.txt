@@ -156,4 +156,10 @@ The Blog contains Cortrix product updates and Scott’s personal English interpr
 <!-- generated:blog:end -->
 
 <!-- generated:tutorials:start -->
+## Tutorials
+
+- Tutorials index: https://cortrix.ai/tutorials/
+- Tutorial: Cortrix is up on 127.0.0.1:8420: which calls to make first? — https://cortrix.ai/tutorials/first-calls-after-start/ — verified against Cortrix main (commit 6c6e39b) on 2026-12-21 — recorded run: https://cortrix.ai/tutorials/first-calls-after-start/evidence.json
+
+Each tutorial was compiled by an agent from a recorded run of Cortrix and names the Cortrix version and commit it was verified against. This metadata does not claim that a page matches any other version.
 <!-- generated:tutorials:end -->

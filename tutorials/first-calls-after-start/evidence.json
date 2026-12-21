@@ -1,0 +1,610 @@
+{
+  "schema": "autolane-evidence-1",
+  "page": "20261222-AQ-001-first-calls-after-start",
+  "captured_at": "2026-12-21T22:00:07+08:00",
+  "capture": {
+    "tool": "autolane-capture",
+    "tool_commit": "414500521e91569d4a07dec9d2b3bc44a424e591",
+    "plan_sha256": "65f2dad2dbcbf06b75665f7ca298784a8ad5da47eb650c9a0d4813bd15daefe3"
+  },
+  "cortrix": {
+    "release_tag": null,
+    "commit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "image_id": "sha256:bee341f7bfbb3c3277d12b381bc1829385a795905a26f3e8527c58edc119c841",
+    "server_version": "{\"version\":\"1.0.0-rc.2\"}",
+    "packages": {}
+  },
+  "environment": {
+    "host_class": "linux-x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "docker": "29.7.2",
+    "image_provenance": "source: cortrix/cortrix main 6c6e39b10cc3657bfb478bf4e93d1689febe00f6 (git archive, 2026-12-21); runtime layout of the v1.0.0-rc.2 image",
+    "llm_calls": 0
+  },
+  "steps": [
+    {
+      "id": "s01",
+      "title": "Read the general health report",
+      "exit_code": 0,
+      "duration_ms": 721,
+      "stdout_sha256": "6c0f32bce8426cdb9593202448811c164e52681a228bc4739255dc3d882792c7",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"status\":",
+          "\"version\":\"1.0.0-rc.2\"",
+          "\"uptime_seconds\":",
+          "\"components\":",
+          "\"config\":\"ok\"",
+          "\"logging\":\"ok\"",
+          "\"namespace_manager\":\"ok\"",
+          "\"llm_enabled\":false",
+          "\"llm_provider\":",
+          "\"llm_model\":"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/health\"\n",
+      "stdout": "{\"components\":{\"config\":\"ok\",\"logging\":\"ok\",\"namespace_manager\":\"ok\",\"parser\":\"disabled\"},\"llm_enabled\":false,\"llm_model\":\"\",\"llm_provider\":\"\",\"status\":\"healthy\",\"uptime_seconds\":28,\"version\":\"1.0.0-rc.2\"}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s02",
+      "title": "Check process liveness",
+      "exit_code": 0,
+      "duration_ms": 724,
+      "stdout_sha256": "2e612c67a5d9f72cc1b24c0fe487a195762883d683824daba554d32e78dcae82",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"status\":\"alive\"",
+          "\"version\":\"1.0.0-rc.2\"",
+          "\"uptime_seconds\":"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/system/health/live\"\n",
+      "stdout": "{\"status\":\"alive\",\"uptime_seconds\":29,\"version\":\"1.0.0-rc.2\"}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s03",
+      "title": "Read the readiness report from the running instance",
+      "exit_code": 0,
+      "duration_ms": 730,
+      "stdout_sha256": "135a0f2229dfc3549d844d6d924bb9b426dee2a1a8c5cd7a27e700adc2791221",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"status\":\"ready\"",
+          "\"version\":\"1.0.0-rc.2\"",
+          "\"components\":",
+          "\"status\":\"ok\"",
+          "\"catalog\":",
+          "\"catalog_db_open\":true",
+          "\"disk\":",
+          "\"stage\":",
+          "\"secret_provider\":",
+          "\"provider_type\":",
+          "\"spc_pipeline\":",
+          "\"workers\":",
+          "\"queue_depth\":",
+          "\"embedding_execution_provider\":",
+          "\"reranker_execution_provider\":",
+          "\"model_configured\":true",
+          "\"active_ep\":\"cpu\"",
+          "\"quickstart_demo\":",
+          "\"proof_file_present\":true"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/system/health/ready\"\n",
+      "stdout": "{\"components\":{\"catalog\":{\"catalog_db_open\":true,\"status\":\"ok\"},\"disk\":{\"stage\":\"normal\",\"status\":\"ok\"},\"embedding_execution_provider\":{\"active_ep\":\"cpu\",\"configured_ep\":\"cpu\",\"fallback\":false,\"model_configured\":true,\"policy_mismatch\":false,\"preferred_ep\":\"cpu\",\"status\":\"ok\"},\"quickstart_demo\":{\"proof_file_present\":true,\"status\":\"ok\"},\"reranker_execution_provider\":{\"active_ep\":\"cpu\",\"configured_ep\":\"cpu\",\"fallback\":false,\"model_configured\":true,\"policy_mismatch\":false,\"preferred_ep\":\"cpu\",\"status\":\"ok\"},\"secret_provider\":{\"provider_type\":\"env\",\"status\":\"ok\"},\"spc_pipeline\":{\"queue_depth\":0,\"status\":\"ok\",\"workers\":2}},\"status\":\"ready\",\"version\":\"1.0.0-rc.2\"}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s04",
+      "title": "Read the server version",
+      "exit_code": 0,
+      "duration_ms": 706,
+      "stdout_sha256": "bf19c95b6f558c9482e8f3439a4a39614835042dd272ef1e115ba57175f7fa32",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "{\"version\":\"1.0.0-rc.2\"}"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/system/version\"\n",
+      "stdout": "{\"version\":\"1.0.0-rc.2\"}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s05",
+      "title": "Read the edition and build feature flags",
+      "exit_code": 0,
+      "duration_ms": 762,
+      "stdout_sha256": "829757844ea706c5708ae28f2c9de29a701aa9034eb95211d09c0d7272c8a8d8",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"edition\":\"ce\"",
+          "\"features\":",
+          "\"cdc\":false",
+          "\"text_to_sql\":false",
+          "\"fuse\":false",
+          "\"s3_proxy\":false"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/system/features\"\n",
+      "stdout": "{\"edition\":\"ce\",\"features\":{\"cdc\":false,\"fuse\":false,\"s3_proxy\":false,\"text_to_sql\":false}}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s06",
+      "title": "Create a namespace for the example",
+      "exit_code": 0,
+      "duration_ms": 922,
+      "stdout_sha256": "3ede50771a4d1c9afc7fb1bc5dfc5561e1e16431fa9cd10d44fbbd478b3cbc6b",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 201",
+          "\"name\":\"first-calls\"",
+          "\"namespace\":\"first-calls\"",
+          "\"status\":\"active\""
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces\" -H 'Content-Type: application/json' -d '{\"name\":\"first-calls\"}'\n",
+      "stdout": "{\"block_count\":0,\"created_at\":1797861600918,\"doc_count\":0,\"name\":\"first-calls\",\"namespace\":\"first-calls\",\"status\":\"active\",\"updated_at\":1797861600918}\nHTTP 201\n",
+      "stderr": ""
+    },
+    {
+      "id": "s07",
+      "title": "Read the Markdown fixture",
+      "exit_code": 0,
+      "duration_ms": 730,
+      "stdout_sha256": "f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "# North Pier lantern log",
+          "The North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart.",
+          "The evening shift checks the lanterns before the last ferry departs."
+        ]
+      },
+      "expect_met": true,
+      "cmd": "cat fixtures/notes.md\n",
+      "stdout": "# North Pier lantern log\n\nThe North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart.\nThe evening shift checks the lanterns before the last ferry departs.\n",
+      "stderr": ""
+    },
+    {
+      "id": "s08",
+      "title": "Upload the Markdown fixture",
+      "exit_code": 0,
+      "duration_ms": 750,
+      "stdout_sha256": "9c2459f8100e236f46fe34baecbb96a4fc4ffa99bc7c860ab7003a13656aafaa",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 201",
+          "\"doc_id\":\"",
+          "\"source_path\":\"notes.md\"",
+          "\"status\":\"pending\"",
+          "processing queued"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces/first-calls/documents\" -F 'file=@fixtures/notes.md'\n",
+      "stdout": "{\"content_hash\":\"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65\",\"doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"message\":\"Document uploaded successfully, processing queued\",\"source_path\":\"notes.md\",\"status\":\"pending\"}\nHTTP 201\n",
+      "stderr": ""
+    },
+    {
+      "id": "s09",
+      "title": "Poll document status until processing ends",
+      "exit_code": 0,
+      "duration_ms": 1858,
+      "stdout_sha256": "625c4ebdcd5d4df1e7851e88865cad3e4a0998927619abff03fc0228f988215f",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"doc_id\":\"",
+          "\"source_path\":\"notes.md\"",
+          "\"status\":\"ready\"",
+          "\"block_count\":0,",
+          "\"processed_at\":"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "DOC_ID=$(curl -fsS \"$CORTRIX_URL/api/v1/namespaces/first-calls/documents\" | jq -er '.documents[0].doc_id')\nwhile RESPONSE=$(curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces/first-calls/documents/$DOC_ID/status\"); do\n  echo \"$RESPONSE\"\n  STATUS=$(echo \"$RESPONSE\" | head -n 1 | jq -r '.status')\n  if test \"$STATUS\" != pending && test \"$STATUS\" != processing; then break; fi\n  sleep 1\ndone\n",
+      "stdout": "{\"block_count\":0,\"content_hash\":\"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65\",\"created_at\":\"2026-12-21T14:00:02.609Z\",\"doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"error_message\":\"\",\"file_size\":189,\"mime_type\":\"text/markdown\",\"processed_at\":\"\",\"source_path\":\"notes.md\",\"source_type\":\"http_upload\",\"status\":\"processing\",\"updated_at\":\"2026-12-21T14:00:02.612Z\"}\nHTTP 200\n{\"block_count\":0,\"content_hash\":\"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65\",\"created_at\":\"2026-12-21T14:00:02.609Z\",\"doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"error_message\":\"\",\"file_size\":189,\"mime_type\":\"text/markdown\",\"processed_at\":\"\",\"source_path\":\"notes.md\",\"source_type\":\"http_upload\",\"status\":\"ready\",\"updated_at\":\"2026-12-21T14:00:03.430Z\"}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s10",
+      "title": "Read the indexed block count from the document list",
+      "exit_code": 0,
+      "duration_ms": 758,
+      "stdout_sha256": "0ecacec166ab1a1b2bf117560d00e921d3c64d9c748fa1ff18201839a3d9713e",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"documents\":[{",
+          "\"doc_id\":\"",
+          "\"source_path\":\"notes.md\"",
+          "\"status\":\"ready\"",
+          "\"block_count\":",
+          "\"total_count\":1"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces/first-calls/documents\"\n",
+      "stdout": "{\"documents\":[{\"block_count\":2,\"content_hash\":\"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65\",\"created_at\":\"2026-12-21T14:00:02.609Z\",\"doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"file_size\":189,\"mime_type\":\"text/markdown\",\"source_path\":\"notes.md\",\"source_ref\":\"\",\"source_type\":\"http_upload\",\"status\":\"ready\",\"updated_at\":\"2026-12-21T14:00:03.430Z\"}],\"total_count\":1}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s11",
+      "title": "Search the uploaded Markdown with local reranking",
+      "exit_code": 0,
+      "duration_ms": 1469,
+      "stdout_sha256": "ef908b78004ae9be4d9a20db8a025132e7cfe811fae77196db3e54a7d23bd2fe",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"results\":[{",
+          "\"content\":",
+          "\"evidence_kind\":\"chunk\"",
+          "\"rerank_score\":",
+          "\"namespace\":\"first-calls\"",
+          "\"source_path\":\"notes.md\"",
+          "The North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart."
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/query\" -H 'Content-Type: application/json' -d '{\"query\":\"Where does the North Pier crew store spare lantern batteries?\",\"namespaces\":[\"first-calls\"],\"top_k\":1,\"route\":\"simple\",\"granularity\":\"chunk\",\"rerank\":true}'\n",
+      "stdout": "{\"meta\":{\"coverage_ratio\":1.0,\"deduplicated_chunks\":[],\"deduplicated_chunks_count\":0,\"latency_ms\":739,\"namespaces_failed\":[],\"namespaces_queried\":[\"first-calls\"],\"namespaces_succeeded\":[\"first-calls\"],\"warnings\":[]},\"results\":[{\"child_id\":\"01MACEDXCQC5XTY2SQFCTFHQDV\",\"content\":\"# North Pier lantern log\\nThe North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart.\\nThe evening shift checks the lanterns before the last ferry departs.\",\"content_hash\":\"sha256:496e32b228955cb05a0217d69411f9f3\",\"evidence_kind\":\"chunk\",\"metadata\":{\"doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"doc_language\":\"\",\"doc_title\":\"\",\"file_size_bytes\":\"189\",\"filename\":\"notes.md\",\"meta.parse_status\":\"ok\",\"mime_type\":\"text/markdown\",\"page_count\":\"1\",\"parse_time_ms\":\"0\",\"source_doc_id\":\"01MACEDX9H8T7D3WW1G1MPRWTS\",\"source_path\":\"notes.md\",\"upload_timestamp\":\"1797861602699\"},\"namespace\":\"first-calls\",\"parent_content\":\"\",\"parent_id\":\"01MACEDXCQC5XTY2SQFCTFHQDT\",\"rerank_score\":0.9997630715370178,\"score\":0.6672441363334656,\"score_signals\":{\"semantic_score\":0.20000000298023224}}]}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s12",
+      "title": "Verify the deprecated singular query field is rejected",
+      "exit_code": 0,
+      "duration_ms": 700,
+      "stdout_sha256": "76fa127da6106d84b5bbae5b349c603aa73883b983a3631694f5f0882f0350d0",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 400",
+          "\"code\":\"CX_ERR_DEPRECATED_FIELD\""
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -sS -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/query\" -H 'Content-Type: application/json' -d '{\"query\":\"Where does the North Pier crew store spare lantern batteries?\",\"namespace\":\"first-calls\",\"route\":\"simple\",\"rerank\":false}'\n",
+      "stdout": "{\"error\":{\"category\":\"permanent\",\"code\":\"CX_ERR_DEPRECATED_FIELD\",\"message\":\"Field 'namespace' is deprecated, use 'namespaces' array instead\",\"request_id\":\"ad10ea664257f5f00c70115fd48d14ae\",\"retry_after_ms\":null,\"retryable\":false,\"structured_data\":{\"deprecated_field\":\"namespace\",\"use_instead\":\"namespaces\"},\"timestamp\":\"2026-12-21T14:00:07.402Z\"}}\nHTTP 400\n",
+      "stderr": ""
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "text": "GET /api/v1/health returns HTTP 200 with status healthy.",
+      "kind": "output",
+      "steps": [
+        "s01"
+      ],
+      "quote": "\"status\":\"healthy\""
+    },
+    {
+      "id": "c02",
+      "text": "The health components are config, logging and namespace_manager reporting ok, and parser reporting disabled.",
+      "kind": "output",
+      "steps": [
+        "s01"
+      ],
+      "quote": "\"components\":{\"config\":\"ok\",\"logging\":\"ok\",\"namespace_manager\":\"ok\",\"parser\":\"disabled\"}"
+    },
+    {
+      "id": "c03",
+      "text": "The health body reports llm_enabled false with empty llm_model and llm_provider values.",
+      "kind": "output",
+      "steps": [
+        "s01"
+      ],
+      "quote": "\"llm_enabled\":false,\"llm_model\":\"\",\"llm_provider\":\"\""
+    },
+    {
+      "id": "c04",
+      "text": "GET /api/v1/system/health/live returns HTTP 200 with status alive.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"status\":\"alive\""
+    },
+    {
+      "id": "c05",
+      "text": "GET /api/v1/system/health/ready returns HTTP 200 with status ready on the running instance.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"status\":\"ready\""
+    },
+    {
+      "id": "c06",
+      "text": "The readiness body lists seven components: catalog, disk, embedding_execution_provider, quickstart_demo, reranker_execution_provider, secret_provider and spc_pipeline.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"spc_pipeline\":{\"queue_depth\":0,\"status\":\"ok\",\"workers\":2}"
+    },
+    {
+      "id": "c07",
+      "text": "The catalog component reports catalog_db_open true and status ok.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"catalog\":{\"catalog_db_open\":true,\"status\":\"ok\"}"
+    },
+    {
+      "id": "c08",
+      "text": "The disk component reports stage normal and status ok.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"disk\":{\"stage\":\"normal\",\"status\":\"ok\"}"
+    },
+    {
+      "id": "c09",
+      "text": "The embedding execution provider reports active_ep cpu, model_configured true and fallback false.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"embedding_execution_provider\":{\"active_ep\":\"cpu\",\"configured_ep\":\"cpu\",\"fallback\":false,\"model_configured\":true"
+    },
+    {
+      "id": "c10",
+      "text": "The reranker execution provider reports active_ep cpu, model_configured true and fallback false.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"reranker_execution_provider\":{\"active_ep\":\"cpu\",\"configured_ep\":\"cpu\",\"fallback\":false,\"model_configured\":true"
+    },
+    {
+      "id": "c11",
+      "text": "The secret_provider component reports provider_type env and status ok.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"secret_provider\":{\"provider_type\":\"env\",\"status\":\"ok\"}"
+    },
+    {
+      "id": "c12",
+      "text": "The spc_pipeline component reports status ok, 2 workers and a queue_depth of 0.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"spc_pipeline\":{\"queue_depth\":0,\"status\":\"ok\",\"workers\":2}"
+    },
+    {
+      "id": "c13",
+      "text": "The quickstart_demo component reports proof_file_present true and status ok.",
+      "kind": "output",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"quickstart_demo\":{\"proof_file_present\":true,\"status\":\"ok\"}"
+    },
+    {
+      "id": "c14",
+      "text": "GET /api/v1/system/version returns HTTP 200 with the body {\"version\":\"1.0.0-rc.2\"} and no other field.",
+      "kind": "output",
+      "steps": [
+        "s04"
+      ],
+      "quote": "{\"version\":\"1.0.0-rc.2\"}"
+    },
+    {
+      "id": "c15",
+      "text": "GET /api/v1/system/features returns edition ce.",
+      "kind": "output",
+      "steps": [
+        "s05"
+      ],
+      "quote": "\"edition\":\"ce\""
+    },
+    {
+      "id": "c16",
+      "text": "The four feature flags cdc, fuse, s3_proxy and text_to_sql are all false in this build.",
+      "kind": "output",
+      "steps": [
+        "s05"
+      ],
+      "quote": "\"features\":{\"cdc\":false,\"fuse\":false,\"s3_proxy\":false,\"text_to_sql\":false}"
+    },
+    {
+      "id": "c17",
+      "text": "Creating the namespace first-calls returns HTTP 201 with status active.",
+      "kind": "output",
+      "steps": [
+        "s06"
+      ],
+      "quote": "\"name\":\"first-calls\",\"namespace\":\"first-calls\",\"status\":\"active\""
+    },
+    {
+      "id": "c18",
+      "text": "The new namespace reports doc_count 0.",
+      "kind": "output",
+      "steps": [
+        "s06"
+      ],
+      "quote": "\"doc_count\":0"
+    },
+    {
+      "id": "c19",
+      "text": "The example file notes.md is a short Markdown file stating where the crew stores spare lantern batteries.",
+      "kind": "output",
+      "steps": [
+        "s07"
+      ],
+      "quote": "The North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart."
+    },
+    {
+      "id": "c20",
+      "text": "Uploading the file returns HTTP 201 with a doc_id and status pending, and the message says processing is queued.",
+      "kind": "output",
+      "steps": [
+        "s08"
+      ],
+      "quote": "Document uploaded successfully, processing queued"
+    },
+    {
+      "id": "c21",
+      "text": "The first status poll reported processing.",
+      "kind": "output",
+      "steps": [
+        "s09"
+      ],
+      "quote": "\"status\":\"processing\""
+    },
+    {
+      "id": "c22",
+      "text": "The second status poll reported ready.",
+      "kind": "output",
+      "steps": [
+        "s09"
+      ],
+      "quote": "\"source_type\":\"http_upload\",\"status\":\"ready\""
+    },
+    {
+      "id": "c23",
+      "text": "For the ready document, the status call reports block_count 0 and an empty processed_at (open issue 343).",
+      "kind": "output",
+      "steps": [
+        "s09"
+      ],
+      "quote": "\"processed_at\":\"\",\"source_path\":\"notes.md\""
+    },
+    {
+      "id": "c24",
+      "text": "The listed document with doc_id 01MACEDX9H8T7D3WW1G1MPRWTS has block_count 2.",
+      "kind": "output",
+      "steps": [
+        "s10"
+      ],
+      "quote": "{\"documents\":[{\"block_count\":2"
+    },
+    {
+      "id": "c25",
+      "text": "The list response reports total_count 1.",
+      "kind": "output",
+      "steps": [
+        "s10"
+      ],
+      "quote": "\"total_count\":1"
+    },
+    {
+      "id": "c26",
+      "text": "The query returns HTTP 200 with one result from namespace first-calls and source_path notes.md.",
+      "kind": "output",
+      "steps": [
+        "s11"
+      ],
+      "quote": "\"namespace\":\"first-calls\""
+    },
+    {
+      "id": "c27",
+      "text": "The result has evidence_kind chunk.",
+      "kind": "output",
+      "steps": [
+        "s11"
+      ],
+      "quote": "\"evidence_kind\":\"chunk\""
+    },
+    {
+      "id": "c28",
+      "text": "The request set rerank to true, and the result includes a rerank_score field.",
+      "kind": "output",
+      "steps": [
+        "s11"
+      ],
+      "quote": "\"rerank_score\":"
+    },
+    {
+      "id": "c29",
+      "text": "The query meta lists first-calls as the namespace queried and succeeded, with no failed namespaces.",
+      "kind": "output",
+      "steps": [
+        "s11"
+      ],
+      "quote": "\"namespaces_failed\":[],\"namespaces_queried\":[\"first-calls\"],\"namespaces_succeeded\":[\"first-calls\"]"
+    }
+  ],
+  "public_refs": [
+    {
+      "url": "https://cortrix.ai/docs/get-started/quickstart/",
+      "why": "Quickstart setup, loopback scope, local models, bundled demo, and cleanup instructions."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/deploy/docker-compose.yml",
+      "why": "Pinned Compose defaults for the API bind, disabled external LLM and Agent, CPU execution providers, and healthcheck."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/docs/compatibility.md",
+      "why": "Release status labels and the authentication boundary for the Quickstart configuration."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/docs/feature-index.md",
+      "why": "Feature terminology, including the Semantic Processing Chain behind spc_pipeline."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/api/paths/system.yaml",
+      "why": "Public contract for health, liveness, readiness, version, and the build feature map, including the documented readiness 503."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/deploy/health_routes.cpp",
+      "why": "Live readiness gate and version response at this revision. The route emits version; the run manifest supplies commit provenance."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/server/bootstrap.cpp#L1330-L1458",
+      "why": "Registered readiness components and what their probes inspect."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/server/http_server.cpp#L672-L765",
+      "why": "General health fields and the build feature flags emitted by this revision."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/api/components/schemas.yaml",
+      "why": "Namespace creation, multipart document upload response, and the plural namespaces field for queries."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/server/routes/document_routes.cpp#L208-L363",
+      "why": "Served namespace document status and list routes. The status route is absent from the OpenAPI path index. The list fills in the count from stored blocks."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/issues/343",
+      "why": "Known ready-document status discrepancy. Capture the status body and use the document list for the actual block count."
+    }
+  ],
+  "redaction": {
+    "rules_version": "1",
+    "replaced": {}
+  }
+}
