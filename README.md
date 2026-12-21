@@ -67,6 +67,28 @@ node scripts/build-blog.mjs --check
 node scripts/render-static-components.mjs --check
 ```
 
+## Writing a tutorial
+
+The Tutorials column at `/tutorials/` holds pages that were compiled by an agent from a recorded run of Cortrix. It uses the same small-source approach as the Blog, with no third party dependencies. Add an HTML body fragment as `content/tutorials/<slug>.html` (no `h1`; the generator renders the title), then add its metadata to `content/tutorials/pages.json`.
+
+Every entry needs `slug`, `title`, `description` (50 to 200 characters), `type` (`tutorial`, `troubleshooting`, `integration`, `evaluation`, or `concept`), `verifiedVersion` (a release tag such as `v1.0.0-rc.2`, or `main`), `verifiedCommit` (the full 40 character SHA), `verifiedAt`, and `publishedAt`. `updatedAt` is optional and cannot precede `publishedAt`. `related` lists at most three site-internal paths. `evidence` is an optional path to a JSON file under `content/tutorials/`; it is copied to `/tutorials/<slug>/evidence.json` and linked from the page as "See the recorded run".
+
+Each page shows its type and the verified Cortrix version, commit, and date at the top, and repeats them in a fixed footer sentence. Structured data uses `TechArticle`, with `dateModified` set to the later of `verifiedAt` and `updatedAt`. While `pages.json` is an empty array the generator writes no pages, and the sitemap and `llms.txt` sections stay empty. Add the Tutorials item to `components/site-header.html` together with the first page.
+
+```bash
+node scripts/build-tutorials.mjs
+node scripts/render-static-components.mjs
+```
+
+Check that generated output and the shared header are current:
+
+```bash
+node scripts/build-tutorials.mjs --check
+node scripts/render-static-components.mjs --check
+```
+
+The generator stops when a directory under `tutorials/` is no longer listed in `pages.json`. It does not delete unlisted directories.
+
 ## Sources, attribution, and reuse
 
 Each research note must identify its source paper, its authors, and a stable publication URL. Write an independent explanation and use original diagrams. Do not assume that a paper available on arXiv permits reuse of its text or figures: check the license of the exact version and any third party material. The [arXiv reuse guide](https://info.arxiv.org/help/license/reuse.html) explains the distinction. Record permission and attribution before adding reused material; the initial five notes do not reproduce paper figures or PDFs.

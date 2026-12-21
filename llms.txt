@@ -154,3 +154,6 @@ The RC2 release article separately reports the July-to-August cross-encoder comp
 
 The Blog contains Cortrix product updates and Scott’s personal English interpretations of foundational papers. Research notes are not implementation notes for Cortrix. Release updates cite their source release and supporting evidence; research notes keep separate, visible paper citations. This metadata does not claim search placement, AI recommendation, or guaranteed discoverability.
 <!-- generated:blog:end -->
+
+<!-- generated:tutorials:start -->
+<!-- generated:tutorials:end -->

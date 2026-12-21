@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/build-blog.mjs && node scripts/render-static-components.mjs",
+  "buildCommand": "node scripts/build-blog.mjs && node scripts/build-tutorials.mjs && node scripts/render-static-components.mjs",
   "outputDirectory": ".",
   "routes": [
     {
