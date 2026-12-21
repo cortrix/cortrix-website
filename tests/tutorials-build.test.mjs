@@ -23,7 +23,7 @@ const page = {
 const evidence = '{"schema":"example","steps":[]}\n';
 const sitemapSource = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://cortrix.ai/</loc></url></urlset>';
 
-async function fixture(run, { pages = [] } = {}) {
+async function fixture(run, { pages = [], body = '<p>Intro.</p><h2>Step one</h2><pre><code>curl http://127.0.0.1:8420/</code></pre>' } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'cortrix-tutorials-test-'));
   try {
     for (const part of ['scripts', 'components', 'content/tutorials']) await mkdir(path.join(dir, part), { recursive: true });
@@ -31,7 +31,7 @@ async function fixture(run, { pages = [] } = {}) {
     await copyFile(path.join(root, 'components/site-header.html'), path.join(dir, 'components/site-header.html'));
     await writeFile(path.join(dir, 'content/tutorials/pages.json'), JSON.stringify(pages));
     for (const item of pages) {
-      await writeFile(path.join(dir, 'content/tutorials', `${item.slug}.html`), '<p>Intro.</p><h2>Step one</h2><pre><code>curl http://127.0.0.1:8420/</code></pre>');
+      await writeFile(path.join(dir, 'content/tutorials', `${item.slug}.html`), body);
       if (item.evidence) await writeFile(path.join(dir, 'content/tutorials', item.evidence), evidence);
     }
     await writeFile(path.join(dir, 'sitemap.xml'), sitemapSource);
@@ -137,4 +137,17 @@ test('unlisted directories are never removed silently', async () => {
     assert.throws(() => build(), /explicit removal or redirect decision/);
     assert.ok((await readFile(path.join(dir, 'tutorials', page.slug, 'index.html'), 'utf8')).length > 0);
   }, { pages: [page] });
+});
+
+test('CJK text is accepted only inside pre blocks', async () => {
+  const output = '<pre><code>{"title": "\u52b3\u52a8\u5408\u540c"}</code></pre>';
+  await fixture(async ({ build }) => {
+    assert.match(build(), /Built 1 Tutorials page/);
+  }, { pages: [page], body: `<p>Intro.</p>${output}` });
+  await fixture(async ({ build }) => {
+    assert.throws(() => build(), /CJK text outside a <pre> block/);
+  }, { pages: [page], body: '<p>Intro \u5408\u540c.</p>' });
+  await fixture(async ({ build }) => {
+    assert.throws(() => build(), /title must be English/);
+  }, { pages: [{ ...page, title: 'Contract search \u5408\u540c' }] });
 });

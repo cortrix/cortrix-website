@@ -73,6 +73,8 @@ The Tutorials column at `/tutorials/` holds pages that were compiled by an agent
 
 Every entry needs `slug`, `title`, `description` (50 to 200 characters), `type` (`tutorial`, `troubleshooting`, `integration`, `evaluation`, or `concept`), `verifiedVersion` (a release tag such as `v1.0.0-rc.2`, or `main`), `verifiedCommit` (the full 40 character SHA), `verifiedAt`, and `publishedAt`. `updatedAt` is optional and cannot precede `publishedAt`. `related` lists at most three site-internal paths. `evidence` is an optional path to a JSON file under `content/tutorials/`; it is copied to `/tutorials/<slug>/evidence.json` and linked from the page as "See the recorded run".
 
+Page prose is American English. Text in other scripts, such as Chinese, may appear only inside `pre` blocks, because those blocks hold commands and outputs copied from the recorded run; the generator rejects it in headings, paragraphs, lists, tables, `title`, and `description`.
+
 Each page shows its type and the verified Cortrix version, commit, and date at the top, and repeats them in a fixed footer sentence. Structured data uses `TechArticle`, with `dateModified` set to the later of `verifiedAt` and `updatedAt`. While `pages.json` is an empty array the generator writes no pages, and the sitemap and `llms.txt` sections stay empty. Add the Tutorials item to `components/site-header.html` together with the first page.
 
 ```bash
