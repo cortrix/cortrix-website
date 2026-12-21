@@ -2619,3 +2619,46 @@ code {
 .semantic-guide .guide-body ul { list-style: disc; padding-left: 1.4em; margin: 0 0 22px; }
 .semantic-guide .guide-body li { color: #b7c3d4; font-size: 1.08rem; line-height: 1.8; margin-bottom: 10px; }
 .semantic-guide .guide-body li::marker { color: var(--c-primary-h); }
+
+/* --- Legal pages --- */
+.legal-text {
+  max-width: 880px;
+}
+.legal-text > * {
+  max-width: 760px;
+}
+.legal-text h2 {
+  font-size: 24px;
+  margin: 40px 0 12px;
+}
+.legal-text h2:first-child {
+  margin-top: 0;
+}
+.legal-text p,
+.legal-text li {
+  color: var(--c-text-muted);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.legal-text p {
+  margin-bottom: 16px;
+}
+.legal-text ul {
+  list-style: disc;
+  margin: 0 0 16px 24px;
+}
+.legal-text li {
+  margin-bottom: 8px;
+}
+.legal-text strong {
+  color: var(--c-text);
+}
+.legal-text code {
+  font-size: .9em;
+  overflow-wrap: anywhere;
+}
+.legal-text a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
