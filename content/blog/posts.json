@@ -2,7 +2,7 @@
   {
     "kind": "article",
     "visibility": "published",
-    "publishedAt": "2026-12-17",
+    "publishedAt": "2026-12-21",
     "slug": "semantic-storage-vs-vector-database",
     "title": "New page: semantic storage vs. vector database",
     "description": "We added a comparison page that answers a basic question: how is semantic storage different from a vector database?",
