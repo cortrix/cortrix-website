@@ -85,6 +85,10 @@ The preview server and deployment routes exclude authoring fragments and tooling
 python3 scripts/check-site.py
 ```
 
+## Privacy policy
+
+The privacy policy lives at `/privacy/` and is linked from every page footer. Any change that alters what the website collects or who receives visitor data must update `/privacy/` and its "Last updated" date in the same pull request. That includes a new analytics or third-party script, an embed, a form, a cookie, local storage, or a new hosting or proxy service.
+
 ## Concept guide and reading experience
 
 The /semantic-storage/ page explains the concept independently from the Blog. Keep its definition scoped to this guide and describe current Cortrix capabilities using the product evidence pages. It is linked from the shared navigation, footer, and relevant article text. Architecture follows Semantic Storage in the primary navigation and also remains available from the homepage and footer.

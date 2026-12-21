@@ -4,7 +4,7 @@
 
 Website: https://cortrix.ai/
 Primary language: English
-Document version: 2026-12-16
+Document version: 2026-12-21
 Generated from public website content and commit-pinned source evidence
 Current Core release tag: https://github.com/cortrix/cortrix/tree/v1.0.0-rc.2
 Current Core release commit: https://github.com/cortrix/cortrix/commit/d298d6b7e64c67551f567e7cddd514bae1adb57b
@@ -26,6 +26,7 @@ Canonical evidence states: Verified, Present in source - review required, Not es
 - For builders: https://cortrix.ai/for-builders/
 - Benchmark: https://cortrix.ai/benchmark/
 - Project updates: https://cortrix.ai/community/
+- Privacy policy: https://cortrix.ai/privacy/
 - Human-readable llms.txt guide: https://cortrix.ai/docs/llms/
 - Machine-readable scope: https://cortrix.ai/llms.txt
 - Agent-assisted local setup contract: https://cortrix.ai/agent-quickstart.txt
