@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!-- generated:tutorials-page -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cortrix is up on 127.0.0.1:8420: which calls to make first? | Cortrix Tutorials</title>
+  <meta name="description" content="Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://cortrix.ai/tutorials/first-calls-after-start/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cortrix is up on 127.0.0.1:8420: which calls to make first? | Cortrix Tutorials">
+  <meta property="og:description" content="Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.">
+  <meta property="og:url" content="https://cortrix.ai/tutorials/first-calls-after-start/">
+  <meta property="og:site_name" content="Cortrix">
+  <meta property="og:image" content="https://cortrix.ai/assets/blog/social-card.png">
+  <meta property="og:image:alt" content="Cortrix">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cortrix is up on 127.0.0.1:8420: which calls to make first? | Cortrix Tutorials">
+  <meta name="twitter:description" content="Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.">
+  <meta name="twitter:image" content="https://cortrix.ai/assets/blog/social-card.png">
+  <meta name="twitter:image:alt" content="Cortrix">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cortrix is up on 127.0.0.1:8420: which calls to make first?",
+  "description": "Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-21",
+  "author": {
+    "@type": "Organization",
+    "name": "Cortrix",
+    "url": "https://cortrix.ai"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Cortrix",
+    "url": "https://cortrix.ai"
+  },
+  "url": "https://cortrix.ai/tutorials/first-calls-after-start/",
+  "mainEntityOfPage": "https://cortrix.ai/tutorials/first-calls-after-start/",
+  "inLanguage": "en",
+  "isBasedOn": "https://cortrix.ai/tutorials/first-calls-after-start/evidence.json"
+}</script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/blog/blog.css">
+  <link rel="stylesheet" href="/assets/blog/image-dialog.css">
+</head>
+<body class="blog-page article-page tutorial-page">
+  <a class="blog-skip-link" href="#main-content">Skip to content</a>
+  <!-- include:site-header:start -->
+<nav class="nav" id="nav" aria-label="Primary navigation">
+  <div class="nav-inner container">
+    <a href="/" class="nav-logo" aria-label="Cortrix home">
+      <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+      <span class="logo-text">Cortrix</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/semantic-storage/">Semantic Storage</a></li>
+      <li><a href="/#architecture">Architecture</a></li>
+      <li><a href="/#quickstart">Quick Start</a></li>
+      <li><a href="/for-builders/">For Builders</a></li>
+      <li><a href="/benchmark/">Benchmark</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/tutorials/">Tutorials</a></li>
+      <li><a href="/docs/">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a
+        href="https://github.com/cortrix/cortrix"
+        class="btn btn-primary social-link github-repo-stats"
+        target="_blank"
+        rel="noopener"
+        data-github-repo-stats
+        data-github-api="https://api.github.com/repos/cortrix/cortrix"
+        data-github-stars-fallback="/github-stars.json"
+        aria-label="Cortrix on GitHub"
+      >
+        <span>GitHub</span>
+        <span class="github-repo-stat" aria-hidden="true">
+          <span class="github-repo-stat-icon">★</span>
+          <span id="github-star-count"></span>
+        </span>
+      </a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<!-- include:site-header:end -->
+  <main id="main-content">
+    <div class="article-shell container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tutorials/">Tutorials</a></li><li aria-current="page">Tutorial</li></ol></nav>
+      <header class="article-header">
+        <h1>Cortrix is up on 127.0.0.1:8420: which calls to make first?</h1>
+        <p class="article-deck">Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.</p>
+        <div class="article-byline"><span>Tutorial · Verified against Cortrix main (commit 6c6e39b) on 2026-12-21</span></div>
+      </header>
+      <div class="article-layout">
+        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#call-1-general-health">Call 1: general health</a></li><li><a href="#call-2-readiness-fields">Call 2: readiness fields</a></li><li><a href="#call-3-version">Call 3: version</a></li><li><a href="#call-4-feature-flags">Call 4: feature flags</a></li><li><a href="#call-5-first-namespace-upload-and-query">Call 5: first namespace, upload and query</a></li></ol></details></div></aside>
+        <article class="article-body"><p data-claim="c01 c05">The health endpoint returns HTTP 200 with status healthy, and the readiness endpoint returns HTTP 200 with status ready; the sections below show each response as recorded.</p>
+
+<p>Set the base address once:</p>
+<pre><code>export CORTRIX_URL=http://127.0.0.1:8420</code></pre>
+
+<h2 id="call-1-general-health">Call 1: general health</h2>
+<pre data-step="s01" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/health"</code></pre>
+<pre data-step="s01" data-part="out"><code>{"components":{"config":"ok","logging":"ok","namespace_manager":"ok","parser":"disabled"},"llm_enabled":false,"llm_model":"","llm_provider":"","status":"healthy","uptime_seconds":28,"version":"1.0.0-rc.2"}
+HTTP 200</code></pre>
+<ul>
+<li data-claim="c02">The components are config, logging and namespace_manager reporting ok, and parser reporting disabled.</li>
+<li data-claim="c03">llm_enabled is false and llm_model and llm_provider are empty strings.</li>
+</ul>
+<p>Next, the liveness call:</p>
+<pre data-step="s02" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/health/live"</code></pre>
+<pre data-step="s02" data-part="out"><code>{"status":"alive","uptime_seconds":29,"version":"1.0.0-rc.2"}
+HTTP 200</code></pre>
+<p data-claim="c04">It returns HTTP 200 with status alive.</p>
+
+<h2 id="call-2-readiness-fields">Call 2: readiness fields</h2>
+<pre data-step="s03" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/health/ready"</code></pre>
+<pre data-step="s03" data-part="out"><code>{"components":{"catalog":{"catalog_db_open":true,"status":"ok"},"disk":{"stage":"normal","status":"ok"},"embedding_execution_provider":{"active_ep":"cpu","configured_ep":"cpu","fallback":false,"model_configured":true,"policy_mismatch":false,"preferred_ep":"cpu","status":"ok"},"quickstart_demo":{"proof_file_present":true,"status":"ok"},"reranker_execution_provider":{"active_ep":"cpu","configured_ep":"cpu","fallback":false,"model_configured":true,"policy_mismatch":false,"preferred_ep":"cpu","status":"ok"},"secret_provider":{"provider_type":"env","status":"ok"},"spc_pipeline":{"queue_depth":0,"status":"ok","workers":2}},"status":"ready","version":"1.0.0-rc.2"}
+HTTP 200</code></pre>
+<p data-claim="c06">The body lists seven components: catalog, disk, embedding_execution_provider, quickstart_demo, reranker_execution_provider, secret_provider and spc_pipeline. In this run they report:</p>
+<table>
+<thead><tr><th>Component</th><th>Reported in this run</th></tr></thead>
+<tbody>
+<tr data-claim="c07"><td>catalog</td><td>catalog_db_open true, status ok</td></tr>
+<tr data-claim="c08"><td>disk</td><td>stage normal, status ok</td></tr>
+<tr data-claim="c09"><td>embedding_execution_provider</td><td>active_ep cpu, model_configured true, fallback false</td></tr>
+<tr data-claim="c10"><td>reranker_execution_provider</td><td>active_ep cpu, model_configured true, fallback false</td></tr>
+<tr data-claim="c11"><td>secret_provider</td><td>provider_type env, status ok</td></tr>
+<tr data-claim="c12"><td>spc_pipeline</td><td>status ok, workers 2, queue_depth 0</td></tr>
+<tr data-claim="c13"><td>quickstart_demo</td><td>proof_file_present true, status ok</td></tr>
+</tbody>
+</table>
+
+<h2 id="call-3-version">Call 3: version</h2>
+<pre data-step="s04" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/version"</code></pre>
+<pre data-step="s04" data-part="out"><code>{"version":"1.0.0-rc.2"}
+HTTP 200</code></pre>
+<p data-claim="c14">The body holds only the version field, 1.0.0-rc.2. This is the version string the build reports, as recorded.</p>
+
+<h2 id="call-4-feature-flags">Call 4: feature flags</h2>
+<pre data-step="s05" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/features"</code></pre>
+<pre data-step="s05" data-part="out"><code>{"edition":"ce","features":{"cdc":false,"fuse":false,"s3_proxy":false,"text_to_sql":false}}
+HTTP 200</code></pre>
+<ul>
+<li data-claim="c15">The edition is ce.</li>
+<li data-claim="c16">cdc, fuse, s3_proxy and text_to_sql are all false in this build.</li>
+</ul>
+
+<h2 id="call-5-first-namespace-upload-and-query">Call 5: first namespace, upload and query</h2>
+<p>Create a namespace:</p>
+<pre data-step="s06" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces" -H 'Content-Type: application/json' -d '{"name":"first-calls"}'</code></pre>
+<pre data-step="s06" data-part="out"><code>{"block_count":0,"created_at":1797861600918,"doc_count":0,"name":"first-calls","namespace":"first-calls","status":"active","updated_at":1797861600918}
+HTTP 201</code></pre>
+<p data-claim="c17 c18">The call returns HTTP 201 with status active, and the new namespace has doc_count 0.</p>
+
+<p>The file to upload:</p>
+<pre data-step="s07" data-part="cmd"><code>cat fixtures/notes.md</code></pre>
+<pre data-step="s07" data-part="out"><code># North Pier lantern log
+
+The North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart.
+The evening shift checks the lanterns before the last ferry departs.</code></pre>
+<p data-claim="c19">It is a short Markdown file about where the crew stores spare lantern batteries.</p>
+
+<p>Upload it:</p>
+<pre data-step="s08" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces/first-calls/documents" -F 'file=@fixtures/notes.md'</code></pre>
+<pre data-step="s08" data-part="out"><code>{"content_hash":"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65","doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","message":"Document uploaded successfully, processing queued","source_path":"notes.md","status":"pending"}
+HTTP 201</code></pre>
+<p data-claim="c20">The upload returns HTTP 201 with a doc_id and status pending, and the message says processing is queued.</p>
+
+<p>Poll the status call until the document leaves pending and processing:</p>
+<pre data-step="s09" data-part="cmd"><code>DOC_ID=$(curl -fsS "$CORTRIX_URL/api/v1/namespaces/first-calls/documents" | jq -er '.documents[0].doc_id')
+while RESPONSE=$(curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces/first-calls/documents/$DOC_ID/status"); do
+  echo "$RESPONSE"
+  STATUS=$(echo "$RESPONSE" | head -n 1 | jq -r '.status')
+  if test "$STATUS" != pending && test "$STATUS" != processing; then break; fi
+  sleep 1
+done</code></pre>
+<pre data-step="s09" data-part="out"><code>{"block_count":0,"content_hash":"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65","created_at":"2026-12-21T14:00:02.609Z","doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","error_message":"","file_size":189,"mime_type":"text/markdown","processed_at":"","source_path":"notes.md","source_type":"http_upload","status":"processing","updated_at":"2026-12-21T14:00:02.612Z"}
+HTTP 200
+{"block_count":0,"content_hash":"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65","created_at":"2026-12-21T14:00:02.609Z","doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","error_message":"","file_size":189,"mime_type":"text/markdown","processed_at":"","source_path":"notes.md","source_type":"http_upload","status":"ready","updated_at":"2026-12-21T14:00:03.430Z"}
+HTTP 200</code></pre>
+<p data-claim="c21 c22">The first poll reported processing and the second reported ready.</p>
+<p data-claim="c23">For this ready document the status call reports block_count 0 and an empty processed_at, a known open issue (<a href="https://github.com/cortrix/cortrix/issues/343">cortrix/cortrix#343</a>) that is not fixed in this version. Poll on <code>.status</code> only, and read the real block count from the document list:</p>
+<pre data-step="s10" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces/first-calls/documents"</code></pre>
+<pre data-step="s10" data-part="out"><code>{"documents":[{"block_count":2,"content_hash":"f415e0bfe1fee8bb6707d03217dff872ba35ec158753e43022c0a547be221f65","created_at":"2026-12-21T14:00:02.609Z","doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","file_size":189,"mime_type":"text/markdown","source_path":"notes.md","source_ref":"","source_type":"http_upload","status":"ready","updated_at":"2026-12-21T14:00:03.430Z"}],"total_count":1}
+HTTP 200</code></pre>
+<ul>
+<li data-claim="c24">The listed document with doc_id 01MACEDX9H8T7D3WW1G1MPRWTS has block_count 2.</li>
+<li data-claim="c25">The list response reports total_count 1.</li>
+</ul>
+
+<p>Query the namespace with reranking on:</p>
+<pre data-step="s11" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/query" -H 'Content-Type: application/json' -d '{"query":"Where does the North Pier crew store spare lantern batteries?","namespaces":["first-calls"],"top_k":1,"route":"simple","granularity":"chunk","rerank":true}'</code></pre>
+<pre data-step="s11" data-part="out"><code>{"meta":{"coverage_ratio":1.0,"deduplicated_chunks":[],"deduplicated_chunks_count":0,"latency_ms":739,"namespaces_failed":[],"namespaces_queried":["first-calls"],"namespaces_succeeded":["first-calls"],"warnings":[]},"results":[{"child_id":"01MACEDXCQC5XTY2SQFCTFHQDV","content":"# North Pier lantern log\nThe North Pier crew stores spare lantern batteries in the blue cabinet beside the tide chart.\nThe evening shift checks the lanterns before the last ferry departs.","content_hash":"sha256:496e32b228955cb05a0217d69411f9f3","evidence_kind":"chunk","metadata":{"doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","doc_language":"","doc_title":"","file_size_bytes":"189","filename":"notes.md","meta.parse_status":"ok","mime_type":"text/markdown","page_count":"1","parse_time_ms":"0","source_doc_id":"01MACEDX9H8T7D3WW1G1MPRWTS","source_path":"notes.md","upload_timestamp":"1797861602699"},"namespace":"first-calls","parent_content":"","parent_id":"01MACEDXCQC5XTY2SQFCTFHQDT","rerank_score":0.9997630715370178,"score":0.6672441363334656,"score_signals":{"semantic_score":0.20000000298023224}}]}
+HTTP 200</code></pre>
+<ul>
+<li data-claim="c26">The query returns HTTP 200 with one result from namespace first-calls and source_path notes.md.</li>
+<li data-claim="c27">The result has evidence_kind chunk.</li>
+<li data-claim="c28">The request set rerank to true, and the result includes a rerank_score field.</li>
+<li data-claim="c29">The meta block lists first-calls as queried and succeeded, with no failed namespaces.</li>
+</ul>
+</article>
+      </div>
+      <section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ul><li><a href="/docs/get-started/quickstart/">/docs/get-started/quickstart/</a></li></ul></section>
+      <div class="article-paper-card"><div><p>This page was compiled by an agent from a recorded run. Last verified against Cortrix main (commit 6c6e39b) on 2026-12-21.</p></div><a href="/tutorials/first-calls-after-start/evidence.json">See the recorded run <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </main>
+  <footer class="blog-footer">
+    <div class="container blog-footer-inner">
+      <div><a class="blog-footer-brand" href="/">Cortrix</a><p>Tutorials compiled from recorded runs of Cortrix.</p></div>
+      <div class="blog-footer-links"><a href="/semantic-storage/">Semantic Storage</a><a href="/blog/">Blog</a><a href="https://github.com/cortrix/cortrix">GitHub</a><a href="/community/">Community</a><a href="/privacy/">Privacy</a></div>
+    </div>
+  </footer>
+  <script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="/assets/blog/image-dialog.js"></script>
+</body>
+</html>

@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "slug": "first-calls-after-start",
+    "title": "Cortrix is up on 127.0.0.1:8420: which calls to make first?",
+    "description": "Real responses from health, readiness, version and feature endpoints on a fresh instance, then a first namespace, upload and query.",
+    "type": "tutorial",
+    "verifiedVersion": "main",
+    "verifiedCommit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "verifiedAt": "2026-12-21",
+    "publishedAt": "2026-12-22",
+    "related": [
+      "/docs/get-started/quickstart/"
+    ],
+    "evidence": "first-calls-after-start.evidence.json"
+  }
+]
