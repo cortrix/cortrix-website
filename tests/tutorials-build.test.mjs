@@ -151,3 +151,26 @@ test('CJK text is accepted only inside pre blocks', async () => {
     assert.throws(() => build(), /title must be English/);
   }, { pages: [{ ...page, title: 'Contract search \u5408\u540c' }] });
 });
+
+test('a page with two or more sections gets the contents list and heading ids', async () => {
+  const body = '<p>Intro.</p><h2>Step one</h2><p>A.</p><h2>Step <code>two</code></h2><p>B.</p><h2 id="custom">Step three</h2>';
+  await fixture(async ({ dir, build }) => {
+    build();
+    const html = await readFile(path.join(dir, 'tutorials', page.slug, 'index.html'), 'utf8');
+    assert.match(html, /<div class="article-layout">\s*<aside class="article-toc" aria-label="On this page">/);
+    assert.ok(html.includes('<li><a href="#step-one">Step one</a></li><li><a href="#step-two">Step two</a></li><li><a href="#custom">Step three</a></li>'));
+    assert.ok(html.includes('<h2 id="step-one">Step one</h2>'));
+    assert.ok(html.includes('<h2 id="step-two">Step <code>two</code></h2>'));
+    assert.ok(html.includes('<h2 id="custom">Step three</h2>'));
+    assert.doesNotMatch(html, /article-layout-single/);
+  }, { pages: [page], body });
+});
+
+test('a page with fewer than two sections uses the single-column layout', async () => {
+  await fixture(async ({ dir, build }) => {
+    build();
+    const html = await readFile(path.join(dir, 'tutorials', page.slug, 'index.html'), 'utf8');
+    assert.match(html, /<div class="article-layout article-layout-single">\s*<article class="article-body">/);
+    assert.doesNotMatch(html, /class="article-toc"/);
+  }, { pages: [page] });
+});

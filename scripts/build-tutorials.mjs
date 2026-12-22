@@ -54,6 +54,56 @@ function isIsoDate(value) {
 
 const cjkPattern = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 
+function slugifyHeading(value) {
+  return value
+    .replace(/<[^>]*>/g, '')
+    .replace(/&[a-zA-Z0-9#]+;/g, ' ')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'section';
+}
+
+function plainText(value) {
+  return value
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Gives every h2 a stable id so the page can carry an "On this page" list,
+// matching the Blog article layout.
+function addHeadingIds(body, slug) {
+  const headings = [];
+  const usedIds = new Set();
+  const html = body.replace(/<h2(?:\s+[^>]*)?>([\s\S]*?)<\/h2>/gi, (match, inner) => {
+    const label = plainText(inner);
+    if (!label) return match;
+    const explicitId = match.match(/\bid=(?:"([^"]*)"|'([^']*)')/i);
+    let id = explicitId ? (explicitId[1] ?? explicitId[2]) : slugifyHeading(inner);
+    if (explicitId && (!/^[A-Za-z][\w:.-]*$/.test(id) || usedIds.has(id))) {
+      throw new Error(`content/tutorials/${slug}.html: heading IDs must be unique and safe: ${id}`);
+    }
+    let suffix = 2;
+    while (usedIds.has(id)) id = `${slugifyHeading(inner)}-${suffix++}`;
+    usedIds.add(id);
+    headings.push({ id, label });
+    const attributes = match.match(/^<h2(\s+[^>]*)?>/i)?.[1] || '';
+    const withoutId = attributes.replace(/\s+id=(?:"[^"]*"|'[^']*'|[^\s>]+)/i, '');
+    return `<h2${withoutId} id="${id}">${inner}</h2>`;
+  });
+  return { html, headings };
+}
+
+function renderToc(headings) {
+  return `<aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol>${headings.map(heading => `<li><a href="#${heading.id}">${escapeHtml(heading.label)}</a></li>`).join('')}</ol></details></div></aside>`;
+}
+
 function validatePages(rawPages) {
   if (!Array.isArray(rawPages)) {
     throw new Error('pages.json must contain an array');
@@ -253,6 +303,18 @@ function renderPage(page, pages, header) {
   const related = page.related.length
     ? `<section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ul>${page.related.map(item => `<li><a href="${escapeHtml(item)}">${escapeHtml(titleBySlug.get(item) ?? item)}</a></li>`).join('')}</ul></section>`
     : '';
+  // Two or more sections get the Blog's two-column layout with a contents list;
+  // shorter pages use a single column so the body never lands in the narrow
+  // contents column.
+  const processed = addHeadingIds(page.body, page.slug);
+  const layout = processed.headings.length >= 2
+    ? `<div class="article-layout">
+        ${renderToc(processed.headings)}
+        <article class="article-body">${processed.html}</article>
+      </div>`
+    : `<div class="article-layout article-layout-single">
+        <article class="article-body">${processed.html}</article>
+      </div>`;
   const footerSentence = `This page was compiled by an agent from a recorded run. Last verified against ${verifiedPhrase(page)}.`;
   const evidenceLink = evidenceUrl
     ? `<a href="/tutorials/${page.slug}/evidence.json">See the recorded run <span aria-hidden="true">↗</span></a>`
@@ -273,9 +335,7 @@ ${pageMarker}
         <p class="article-deck">${escapeHtml(page.description)}</p>
         <div class="article-byline"><span>${escapeHtml(typeLabels[page.type])} · Verified against ${escapeHtml(verifiedPhrase(page))}</span></div>
       </header>
-      <div class="article-layout">
-        <article class="article-body">${page.body}</article>
-      </div>
+      ${layout}
       ${related}
       <div class="article-paper-card"><div><p>${escapeHtml(footerSentence)}</p></div>${evidenceLink}</div>
     </div>

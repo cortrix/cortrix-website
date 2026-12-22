@@ -113,6 +113,8 @@ body.blog-page { background: var(--blog-paper); color: var(--blog-ink); }
 .article-source-links { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; }
 
 .article-layout { align-items: start; display: grid; gap: clamp(2.5rem, 7vw, 7rem); grid-template-columns: 220px minmax(0, 720px); justify-content: center; }
+.article-layout-single { grid-template-columns: minmax(0, 720px); }
+.tutorial-page .article-layout { margin-top: clamp(2.5rem, 4vw, 3.5rem); }
 .article-toc { min-width: 0; }
 .article-toc > div { border-left: 2px solid var(--blog-line); padding-left: 1.2rem; position: sticky; top: 7rem; }
 .article-toc summary { color: var(--blog-ink); cursor: pointer; font-size: .72rem; font-weight: 800; letter-spacing: .12em; line-height: 1.5; min-height: 44px; padding: .7rem 0; text-transform: uppercase; }

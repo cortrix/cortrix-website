@@ -99,12 +99,13 @@
         <div class="article-byline"><span>Tutorial · Verified against Cortrix main (commit 6c6e39b) on 2026-12-21</span></div>
       </header>
       <div class="article-layout">
+        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#call-1-general-health">Call 1: general health</a></li><li><a href="#call-2-readiness-fields">Call 2: readiness fields</a></li><li><a href="#call-3-version">Call 3: version</a></li><li><a href="#call-4-feature-flags">Call 4: feature flags</a></li><li><a href="#call-5-first-namespace-upload-and-query">Call 5: first namespace, upload and query</a></li></ol></details></div></aside>
         <article class="article-body"><p data-claim="c01 c05">The health endpoint returns HTTP 200 with status healthy, and the readiness endpoint returns HTTP 200 with status ready; the sections below show each response as recorded.</p>
 
 <p>Set the base address once:</p>
 <pre><code>export CORTRIX_URL=http://127.0.0.1:8420</code></pre>
 
-<h2>Call 1: general health</h2>
+<h2 id="call-1-general-health">Call 1: general health</h2>
 <pre data-step="s01" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/health"</code></pre>
 <pre data-step="s01" data-part="out"><code>{"components":{"config":"ok","logging":"ok","namespace_manager":"ok","parser":"disabled"},"llm_enabled":false,"llm_model":"","llm_provider":"","status":"healthy","uptime_seconds":28,"version":"1.0.0-rc.2"}
 HTTP 200</code></pre>
@@ -118,7 +119,7 @@ HTTP 200</code></pre>
 HTTP 200</code></pre>
 <p data-claim="c04">It returns HTTP 200 with status alive.</p>
 
-<h2>Call 2: readiness fields</h2>
+<h2 id="call-2-readiness-fields">Call 2: readiness fields</h2>
 <pre data-step="s03" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/health/ready"</code></pre>
 <pre data-step="s03" data-part="out"><code>{"components":{"catalog":{"catalog_db_open":true,"status":"ok"},"disk":{"stage":"normal","status":"ok"},"embedding_execution_provider":{"active_ep":"cpu","configured_ep":"cpu","fallback":false,"model_configured":true,"policy_mismatch":false,"preferred_ep":"cpu","status":"ok"},"quickstart_demo":{"proof_file_present":true,"status":"ok"},"reranker_execution_provider":{"active_ep":"cpu","configured_ep":"cpu","fallback":false,"model_configured":true,"policy_mismatch":false,"preferred_ep":"cpu","status":"ok"},"secret_provider":{"provider_type":"env","status":"ok"},"spc_pipeline":{"queue_depth":0,"status":"ok","workers":2}},"status":"ready","version":"1.0.0-rc.2"}
 HTTP 200</code></pre>
@@ -136,13 +137,13 @@ HTTP 200</code></pre>
 </tbody>
 </table>
 
-<h2>Call 3: version</h2>
+<h2 id="call-3-version">Call 3: version</h2>
 <pre data-step="s04" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/version"</code></pre>
 <pre data-step="s04" data-part="out"><code>{"version":"1.0.0-rc.2"}
 HTTP 200</code></pre>
 <p data-claim="c14">The body holds only the version field, 1.0.0-rc.2. This is the version string the build reports, as recorded.</p>
 
-<h2>Call 4: feature flags</h2>
+<h2 id="call-4-feature-flags">Call 4: feature flags</h2>
 <pre data-step="s05" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/system/features"</code></pre>
 <pre data-step="s05" data-part="out"><code>{"edition":"ce","features":{"cdc":false,"fuse":false,"s3_proxy":false,"text_to_sql":false}}
 HTTP 200</code></pre>
@@ -151,7 +152,7 @@ HTTP 200</code></pre>
 <li data-claim="c16">cdc, fuse, s3_proxy and text_to_sql are all false in this build.</li>
 </ul>
 
-<h2>Call 5: first namespace, upload and query</h2>
+<h2 id="call-5-first-namespace-upload-and-query">Call 5: first namespace, upload and query</h2>
 <p>Create a namespace:</p>
 <pre data-step="s06" data-part="cmd"><code>curl -sS -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces" -H 'Content-Type: application/json' -d '{"name":"first-calls"}'</code></pre>
 <pre data-step="s06" data-part="out"><code>{"block_count":0,"created_at":1797861600918,"doc_count":0,"name":"first-calls","namespace":"first-calls","status":"active","updated_at":1797861600918}
