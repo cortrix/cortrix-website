@@ -2,6 +2,28 @@
    cortrix.ai script
    ========================================================================== */
 
+// --- Referral Count ---
+// Links posted elsewhere carry ?ref=<channel>. The analytics service ignores query
+// strings, so load /ref/<channel>/<this path> once in a hidden frame to record the
+// channel as a path, then drop the tag from the address bar. See README.md.
+(function () {
+  'use strict';
+
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('ref')) return;
+  const ref = url.searchParams.get('ref');
+  if (/^[a-z0-9-]{1,20}$/.test(ref)) {
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.title = 'Referral count';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.src = `/ref/${ref}${url.pathname}`;
+    document.body.appendChild(frame);
+  }
+  url.searchParams.delete('ref');
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+})();
+
 (function () {
   'use strict';
 

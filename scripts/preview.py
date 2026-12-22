@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Serve the static site locally with the same source exclusions as deployment."""
 import argparse
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -8,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIRECTORIES = {"content", "components", "scripts", "tests"}
+REF_PATH = re.compile(r"/ref/[a-z0-9-]{1,20}/")  # Mirrors the /ref/ route in vercel.json.
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -18,6 +20,8 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         ):
             self.send_error(404, "Not found")
             return None
+        if REF_PATH.match(urlsplit(self.path).path):
+            self.path = "/ref/index.html"
         return super().send_head()
 
     def end_headers(self):
