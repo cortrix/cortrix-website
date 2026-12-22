@@ -28,34 +28,13 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-User-agent: facebookexternalhit
-Allow: /r/
-Disallow: /content/
-Disallow: /components/
-Disallow: /scripts/
-Disallow: /tests/
-
-User-agent: Twitterbot
-Allow: /r/
-Disallow: /content/
-Disallow: /components/
-Disallow: /scripts/
-Disallow: /tests/
-
-User-agent: LinkedInBot
-Allow: /r/
-Disallow: /content/
-Disallow: /components/
-Disallow: /scripts/
-Disallow: /tests/
-
 User-agent: *
 Allow: /
 Disallow: /content/
 Disallow: /components/
 Disallow: /scripts/
 Disallow: /tests/
-Disallow: /r/
+Disallow: /ref/
 
 Sitemap: https://cortrix.ai/sitemap.xml
 Sitemap: https://cortrix.ai/docs/sitemap.xml

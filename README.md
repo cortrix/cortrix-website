@@ -119,19 +119,13 @@ The /semantic-storage/ page explains the concept independently from the Blog. Ke
 
 The Blog uses the homepage color tokens. Its five research notes are Scott’s personal interpretations of research, not descriptions of papers being implemented in Cortrix; release updates use a separate description and source treatment. The contents list can be expanded when needed. Images open in a page dialog with a close button and Escape support; article titles and reading links continue to navigate to the article.
 
-## Channel entry pages
+## Tagged links
 
-Cloudflare Web Analytics records page views but not query strings, so UTM parameters cannot tell channels apart. Each channel instead gets its own path under `/r/`, for example `/r/x/`. A post links to that path; the page loads the same Cloudflare beacon as the homepage, then forwards the visitor to the target. A server-side redirect would not load the beacon, so the pages are real HTML.
+Links to cortrix.ai that are posted elsewhere can carry a channel tag, for example `https://cortrix.ai/blog/<article-slug>/?ref=x`. The link is the page's own address, so there is no intermediate page and the page's canonical URL and link card stay the same.
 
-Entries are listed in `content/channel-entries.json`. Each entry has a `path` (lowercase letters, digits, and hyphens, with `/` for nesting) and a `target` that must start with `https://cortrix.ai/`. Generate or verify the pages with:
+Cloudflare Web Analytics records paths but not query strings, so `script.js` turns the tag into a path. When a page opens with `ref`, the script loads `/ref/<channel>/<page path>` in a hidden frame and removes `ref` from the address bar. A route in `vercel.json` serves every such path from one file, `ref/index.html`, which loads the same analytics script as the rest of the site. The dashboard then shows one page view for the page and one for `/ref/x/blog/<article-slug>/`.
 
-```bash
-node scripts/build-channel-entries.mjs
-node scripts/build-channel-entries.mjs --check
-```
+A tag is 1 to 20 lowercase letters, digits, or hyphens; other values are removed from the address bar and not counted. A new channel needs no change in this repository. Nothing is stored in the browser.
 
-To add a per-article entry, append an object such as `{ "path": "x/contract-review", "target": "https://cortrix.ai/blog/<article-slug>/" }`, run the generator, and commit the new `r/` page. Entries removed from the manifest are reported but their files must be deleted by hand.
+When reading the numbers, leave paths under `/ref/` out of site totals, and use page views rather than visits for them, because the frame's referrer is cortrix.ai itself. `ref/index.html` is `noindex`, disallowed in `robots.txt`, and left out of the sitemap and `llms.txt`.
 
-Each entry page also copies the card tags of its target page (`description`, `og:*`, and `twitter:*`) so social platforms can build a link card for the entry URL. `og:url` is the entry page's own address, so a click returns to the entry, which then forwards to the target and is counted for the channel. The target is read from the matching `index.html` in this repository; generation fails if that page is missing or lacks `og:title` or `og:image`. When a target page's title, description, or image changes, rerun the generator and commit the updated entry pages; `--check` reports any entry page whose card differs from its target.
-
-The pages carry `noindex`, are disallowed in `robots.txt` for general crawlers (the link preview crawlers `facebookexternalhit`, `Twitterbot`, and `LinkedInBot` are allowed on `/r/` so they can read the card tags), and are left out of the sitemap and `llms.txt`. The site checks skip the `r/` directory. Redirect timing is 800 ms after the beacon script loads, with a 2.5 second fallback; visitors without JavaScript are sent by a meta refresh. Whether Cloudflare records the visit can only be confirmed after deployment, in the Web Analytics dashboard.

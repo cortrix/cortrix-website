@@ -23,6 +23,10 @@
       "handle": "filesystem"
     },
     {
+      "src": "/ref/[a-z0-9-]{1,20}/.*",
+      "dest": "/ref/index.html"
+    },
+    {
       "src": "/github-stars.json",
       "dest": "https://img.shields.io/github/stars/cortrix/cortrix.json"
     },

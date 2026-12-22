@@ -73,8 +73,8 @@ canonical_urls = set()
 sitemap = {node.text for node in ET.parse(ROOT / "sitemap.xml").findall(".//{*}loc")}
 for file in ROOT.rglob("*.html"):
     rel = file.relative_to(ROOT)
-    if any(part in SKIP for part in rel.parts) or rel.parts[0] == "r":
-        # r/ holds channel entry pages (see scripts/build-channel-entries.mjs).
+    if any(part in SKIP for part in rel.parts) or rel.parts[0] == "ref":
+        # ref/ holds the page that counts tagged links (see README.md).
         continue
     source = file.read_text()
     page = Page(source)
@@ -213,6 +213,10 @@ for bot in ("GPTBot", "ClaudeBot", "Google-Extended"):
 vercel_routes = json.loads((ROOT / "vercel.json").read_text())["routes"]
 www = vercel_routes[0]
 require(www.get("has") == [{"type": "host", "value": "www.cortrix.ai"}] and www.get("status") == 301 and www.get("headers", {}).get("Location") == "https://cortrix.ai/$1", "vercel.json must start with a 301 route from www.cortrix.ai to cortrix.ai")
+require({"src": "/ref/[a-z0-9-]{1,20}/.*", "dest": "/ref/index.html"} in vercel_routes, "vercel.json must serve /ref/<channel>/... from ref/index.html")
+ref_page = (ROOT / "ref/index.html").read_text()
+require('name="robots" content="noindex"' in ref_page and "cloudflareinsights.com/beacon" in ref_page, "ref/index.html must be noindex and load analytics")
+require("Disallow: /ref/" in robots, "robots.txt must keep /ref/ out of general crawls")
 home = (ROOT / "index.html").read_text().lower()
 for term in ("semantic storage", "agent storage", "context storage", "memory storage"):
     require(term in home, f"Missing visible storage term: {term}")
