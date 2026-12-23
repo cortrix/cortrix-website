@@ -68,7 +68,7 @@ test('one page produces the page, evidence copy, index, sitemap, and llms entrie
     assert.match(html, /Tutorial · Verified against Cortrix v1\.0\.0-rc\.2 \(commit abcdef0\) on 2026-12-28/);
     assert.ok(html.includes('This page was compiled by an agent from a recorded run. Last verified against Cortrix v1.0.0-rc.2 (commit abcdef0) on 2026-12-28.'));
     assert.match(html, /<a href="\/tutorials\/first-calls-after-start\/evidence\.json">See the recorded run/);
-    assert.match(html, /<a href="\/blog\/">\/blog\/<\/a>/);
+    assert.match(html, /<a href="\/blog\/">Blog<\/a>/);
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
     assert.equal(ld['@type'], 'TechArticle');
     assert.equal(ld.headline, page.title);
@@ -117,6 +117,20 @@ test('invalid entries fail with clear messages', async () => {
     await attempt({ ...page, evidence: '../secrets.json' }, /relative path/);
     await attempt({ ...page, slug: 'no-body-file', evidence: undefined }, /missing body file/);
   }, { pages: [page] });
+});
+
+test('related pages use the numbered list layout with readable titles', async () => {
+  const other = { ...page, slug: 'other-page', title: 'Another recorded run', related: [] };
+  const main = { ...page, related: ['/docs/get-started/quickstart/', '/blog/sample-post/', '/tutorials/other-page/'] };
+  await fixture(async ({ dir, build }) => {
+    await mkdir(path.join(dir, 'content/blog'), { recursive: true });
+    await writeFile(path.join(dir, 'content/blog/posts.json'), JSON.stringify([{ slug: 'sample-post', title: 'A sample post & more' }]));
+    build();
+    const html = await readFile(path.join(dir, 'tutorials', page.slug, 'index.html'), 'utf8');
+    assert.ok(html.includes('<ol><li><span>01</span><a href="/docs/get-started/quickstart/">Quickstart</a><small>Docs</small></li>'));
+    assert.ok(html.includes('<li><span>02</span><a href="/blog/sample-post/">A sample post &amp; more</a><small>Blog</small></li>'));
+    assert.ok(html.includes('<li><span>03</span><a href="/tutorials/other-page/">Another recorded run</a>'));
+  }, { pages: [main, other] });
 });
 
 test('--check detects a stale output and does not modify it', async () => {

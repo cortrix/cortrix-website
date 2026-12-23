@@ -4,7 +4,7 @@
 
 Website: https://cortrix.ai/
 Primary language: English
-Document version: 2026-12-21
+Document version: 2026-12-23
 Generated from public website content and commit-pinned source evidence
 Current Core release tag: https://github.com/cortrix/cortrix/tree/v1.0.0-rc.2
 Current Core release commit: https://github.com/cortrix/cortrix/commit/d298d6b7e64c67551f567e7cddd514bae1adb57b
@@ -160,6 +160,7 @@ The Blog contains Cortrix product updates and Scott’s personal English interpr
 
 - Tutorials index: https://cortrix.ai/tutorials/
 - Tutorial: Cortrix is up on 127.0.0.1:8420: which calls to make first? — https://cortrix.ai/tutorials/first-calls-after-start/ — verified against Cortrix main (commit 6c6e39b) on 2026-12-21 — recorded run: https://cortrix.ai/tutorials/first-calls-after-start/evidence.json
+- Troubleshooting: Cortrix 401: what does error.code say about your agent's API key? — https://cortrix.ai/tutorials/error-auth-invalid-api-key/ — verified against Cortrix main (commit 6c6e39b) on 2026-12-23 — recorded run: https://cortrix.ai/tutorials/error-auth-invalid-api-key/evidence.json
 
 Each tutorial was compiled by an agent from a recorded run of Cortrix and names the Cortrix version and commit it was verified against. This metadata does not claim that a page matches any other version.
 <!-- generated:tutorials:end -->

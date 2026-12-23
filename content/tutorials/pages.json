@@ -12,5 +12,20 @@
       "/docs/get-started/quickstart/"
     ],
     "evidence": "first-calls-after-start.evidence.json"
+  },
+  {
+    "slug": "error-auth-invalid-api-key",
+    "title": "Cortrix 401: what does error.code say about your agent's API key?",
+    "description": "Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.",
+    "type": "troubleshooting",
+    "verifiedVersion": "main",
+    "verifiedCommit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "verifiedAt": "2026-12-23",
+    "publishedAt": "2026-12-23",
+    "related": [
+      "/blog/agent-first-error-next-step/",
+      "/docs/get-started/quickstart/"
+    ],
+    "evidence": "error-auth-invalid-api-key.evidence.json"
   }
 ]
