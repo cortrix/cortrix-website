@@ -6,6 +6,7 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, '..');
 const contentDirectory = path.join(projectRoot, 'content', 'tutorials');
 const pagesPath = path.join(contentDirectory, 'pages.json');
+const blogPostsPath = path.join(projectRoot, 'content', 'blog', 'posts.json');
 const outputDirectory = path.join(projectRoot, 'tutorials');
 const headerPath = path.join(projectRoot, 'components', 'site-header.html');
 const sitemapPath = path.join(projectRoot, 'sitemap.xml');
@@ -281,7 +282,39 @@ function laterDate(a, b) {
   return Date.parse(b) > Date.parse(a) ? b : a;
 }
 
-function renderPage(page, pages, header) {
+async function loadBlogTitles() {
+  try {
+    const posts = JSON.parse(await readFile(blogPostsPath, 'utf8'));
+    return new Map(posts.map(post => [`/blog/${post.slug}/`, post.title]));
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Map();
+    throw error;
+  }
+}
+
+// Link text is always a readable title, never the raw path: the page's own
+// title when this repository has it, otherwise the last path segment in words.
+function describeRelated(item, pages, blogTitles) {
+  const pathname = item.replace(/[?#].*$/, '');
+  const tutorial = pages.find(page => pathname === `/tutorials/${page.slug}/`);
+  if (tutorial) return { title: tutorial.title, label: typeLabels[tutorial.type] };
+  const segments = pathname.split('/').filter(Boolean);
+  const words = (segments.at(-1) ?? 'home').replace(/\.[a-z]+$/, '').replaceAll(/[-_]+/g, ' ');
+  const title = blogTitles.get(pathname) ?? words.charAt(0).toUpperCase() + words.slice(1);
+  const label = segments.length > 1 ? { docs: 'Docs', blog: 'Blog' }[segments[0]] ?? '' : '';
+  return { title, label };
+}
+
+function renderRelated(page, pages, blogTitles) {
+  if (!page.related.length) return '';
+  const items = page.related.map((item, position) => {
+    const { title, label } = describeRelated(item, pages, blogTitles);
+    return `<li><span>${String(position + 1).padStart(2, '0')}</span><a href="${escapeHtml(item)}">${escapeHtml(title)}</a>${label ? `<small>${escapeHtml(label)}</small>` : ''}</li>`;
+  }).join('');
+  return `<section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ol>${items}</ol></section>`;
+}
+
+function renderPage(page, pages, header, blogTitles) {
   const url = `${siteUrl}/tutorials/${page.slug}/`;
   const title = `${page.title} | Cortrix Tutorials`;
   const evidenceUrl = page.evidenceText ? `${url}evidence.json` : null;
@@ -299,10 +332,7 @@ function renderPage(page, pages, header) {
   };
   if (evidenceUrl) article.isBasedOn = evidenceUrl;
   const structuredData = { '@context': 'https://schema.org', ...article };
-  const titleBySlug = new Map(pages.map(item => [`/tutorials/${item.slug}/`, item.title]));
-  const related = page.related.length
-    ? `<section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ul>${page.related.map(item => `<li><a href="${escapeHtml(item)}">${escapeHtml(titleBySlug.get(item) ?? item)}</a></li>`).join('')}</ul></section>`
-    : '';
+  const related = renderRelated(page, pages, blogTitles);
   // Two or more sections get the Blog's two-column layout with a contents list;
   // shorter pages use a single column so the body never lands in the narrow
   // contents column.
@@ -439,6 +469,7 @@ async function writeOrCheck(filePath, content, staleFiles) {
 const pages = validatePages(JSON.parse(await readFile(pagesPath, 'utf8')));
 const header = await readFile(headerPath, 'utf8');
 const sources = await loadSources(pages);
+const blogTitles = await loadBlogTitles();
 
 const expectedDirectories = new Set(pages.map(page => page.slug));
 try {
@@ -472,7 +503,7 @@ const staleFiles = [];
 if (sources.length > 0) {
   await writeOrCheck(path.join(outputDirectory, 'index.html'), renderIndex(sources, header), staleFiles);
   for (const page of sources) {
-    await writeOrCheck(path.join(outputDirectory, page.slug, 'index.html'), renderPage(page, sources, header), staleFiles);
+    await writeOrCheck(path.join(outputDirectory, page.slug, 'index.html'), renderPage(page, sources, header, blogTitles), staleFiles);
     if (page.evidenceText) {
       await writeOrCheck(path.join(outputDirectory, page.slug, 'evidence.json'), page.evidenceText, staleFiles);
     }
