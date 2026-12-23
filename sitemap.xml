@@ -38,5 +38,6 @@
 <!-- generated:tutorials:start -->
   <url><loc>https://cortrix.ai/tutorials/</loc></url>
   <url><loc>https://cortrix.ai/tutorials/first-calls-after-start/</loc></url>
+  <url><loc>https://cortrix.ai/tutorials/error-auth-invalid-api-key/</loc></url>
   <!-- generated:tutorials:end -->
 </urlset>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- generated:tutorials-page -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cortrix 401: what does error.code say about your agent&#39;s API key? | Cortrix Tutorials</title>
+  <meta name="description" content="Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://cortrix.ai/tutorials/error-auth-invalid-api-key/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cortrix 401: what does error.code say about your agent&#39;s API key? | Cortrix Tutorials">
+  <meta property="og:description" content="Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.">
+  <meta property="og:url" content="https://cortrix.ai/tutorials/error-auth-invalid-api-key/">
+  <meta property="og:site_name" content="Cortrix">
+  <meta property="og:image" content="https://cortrix.ai/assets/blog/social-card.png">
+  <meta property="og:image:alt" content="Cortrix">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cortrix 401: what does error.code say about your agent&#39;s API key? | Cortrix Tutorials">
+  <meta name="twitter:description" content="Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.">
+  <meta name="twitter:image" content="https://cortrix.ai/assets/blog/social-card.png">
+  <meta name="twitter:image:alt" content="Cortrix">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cortrix 401: what does error.code say about your agent's API key?",
+  "description": "Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "author": {
+    "@type": "Organization",
+    "name": "Cortrix",
+    "url": "https://cortrix.ai"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Cortrix",
+    "url": "https://cortrix.ai"
+  },
+  "url": "https://cortrix.ai/tutorials/error-auth-invalid-api-key/",
+  "mainEntityOfPage": "https://cortrix.ai/tutorials/error-auth-invalid-api-key/",
+  "inLanguage": "en",
+  "isBasedOn": "https://cortrix.ai/tutorials/error-auth-invalid-api-key/evidence.json"
+}</script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/blog/blog.css">
+  <link rel="stylesheet" href="/assets/blog/image-dialog.css">
+</head>
+<body class="blog-page article-page tutorial-page">
+  <a class="blog-skip-link" href="#main-content">Skip to content</a>
+  <!-- include:site-header:start -->
+<nav class="nav" id="nav" aria-label="Primary navigation">
+  <div class="nav-inner container">
+    <a href="/" class="nav-logo" aria-label="Cortrix home">
+      <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+      <span class="logo-text">Cortrix</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/semantic-storage/">Semantic Storage</a></li>
+      <li><a href="/#architecture">Architecture</a></li>
+      <li><a href="/#quickstart">Quick Start</a></li>
+      <li><a href="/for-builders/">For Builders</a></li>
+      <li><a href="/benchmark/">Benchmark</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/tutorials/">Tutorials</a></li>
+      <li><a href="/docs/">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a
+        href="https://github.com/cortrix/cortrix"
+        class="btn btn-primary social-link github-repo-stats"
+        target="_blank"
+        rel="noopener"
+        data-github-repo-stats
+        data-github-api="https://api.github.com/repos/cortrix/cortrix"
+        data-github-stars-fallback="/github-stars.json"
+        aria-label="Cortrix on GitHub"
+      >
+        <span>GitHub</span>
+        <span class="github-repo-stat" aria-hidden="true">
+          <span class="github-repo-stat-icon">★</span>
+          <span id="github-star-count"></span>
+        </span>
+      </a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<!-- include:site-header:end -->
+  <main id="main-content">
+    <div class="article-shell container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tutorials/">Tutorials</a></li><li aria-current="page">Troubleshooting</li></ol></nav>
+      <header class="article-header">
+        <h1>Cortrix 401: what does error.code say about your agent&#39;s API key?</h1>
+        <p class="article-deck">Compare the recorded 401 responses for a missing, wrong and revoked API key, and see what an agent should do with each, over HTTP and in the Python SDK.</p>
+        <div class="article-byline"><span>Troubleshooting · Verified against Cortrix main (commit 6c6e39b) on 2026-12-23</span></div>
+      </header>
+      <div class="article-layout">
+        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#start-with-a-call-that-works">Start with a call that works</a></li><li><a href="#try-a-request-without-a-key">Try a request without a key</a></li><li><a href="#try-a-request-with-a-made-up-key">Try a request with a made-up key</a></li><li><a href="#try-a-revoked-key">Try a revoked key</a></li><li><a href="#what-the-agent-should-do-next">What the agent should do next</a></li><li><a href="#in-the-python-sdk-catch-authenticationerror">In the Python SDK, catch AuthenticationError</a></li><li><a href="#if-you-searched-for-cx-err-auth-invalid-api-key">If you searched for CX_ERR_AUTH_INVALID_API_KEY</a></li></ol></details></div></aside>
+        <article class="article-body"><p data-claim="c01 c02 c03">My agent gets a 401 from Cortrix: which field says why? Read <code>error.code</code>: in the recorded run it is <code>UNAUTHORIZED</code> when the request carries no key, and <code>INVALID_API_KEY</code> when it carries a made-up or revoked key.</p>
+
+<p data-claim="c04">The code does not tell a revoked key apart from a made-up one.</p>
+
+<h2 id="start-with-a-call-that-works">Start with a call that works</h2>
+
+<p>Set the server address first.</p>
+
+<pre><code>export CORTRIX_URL=http://127.0.0.1:8420</code></pre>
+
+<p data-claim="c05">With <code>CORTRIX_ADMIN_API_KEY</code> holding the admin key of an instance with authentication on, a Bearer request to list namespaces returns 200.</p>
+
+<pre data-step="s01" data-part="cmd"><code>curl -q -sS -H "Authorization: Bearer $CORTRIX_ADMIN_API_KEY" -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces"</code></pre>
+
+<pre data-step="s01" data-part="out"><code>{"namespaces":[],"total":0}
+HTTP 200</code></pre>
+
+<p data-claim="c06">The same admin key is also accepted in the <code>X-API-Key</code> header.</p>
+
+<pre data-step="s04" data-part="cmd"><code>curl -q -sS -H "X-API-Key: $CORTRIX_ADMIN_API_KEY" -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces"</code></pre>
+
+<pre data-step="s04" data-part="out"><code>{"namespaces":[],"total":0}
+HTTP 200</code></pre>
+
+<h2 id="try-a-request-without-a-key">Try a request without a key</h2>
+
+<p data-claim="c01 c07">A request with neither an <code>Authorization</code> nor an <code>X-API-Key</code> header gets 401 with code <code>UNAUTHORIZED</code>, and the message names both headers.</p>
+
+<pre data-step="s02" data-part="cmd"><code>curl -q -sS -i -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces"</code></pre>
+
+<pre data-step="s02" data-part="out"><code>HTTP/1.1 401 Unauthorized
+...
+X-Request-Id: d25559f7e2915377dd7a1261c4fc4324
+
+{"error":{"category":"auth","code":"UNAUTHORIZED","message":"Missing Authorization header or X-API-Key","request_id":"d25559f7e2915377dd7a1261c4fc4324","retry_after_ms":null,"retryable":false,"structured_data":{},"timestamp":"2026-12-23T06:34:54.061Z"}}
+HTTP 401</code></pre>
+
+<h2 id="try-a-request-with-a-made-up-key">Try a request with a made-up key</h2>
+
+<p data-claim="c02">A made-up key gets 401 with code <code>INVALID_API_KEY</code> and message <code>Invalid API key</code>.</p>
+
+<pre data-step="s03" data-part="cmd"><code>curl -q -sS -i -H 'X-API-Key: not-a-valid-cortrix-key' -w '\nHTTP %{http_code}\n' "$CORTRIX_URL/api/v1/namespaces"</code></pre>
+
+<pre data-step="s03" data-part="out"><code>HTTP/1.1 401 Unauthorized
+...
+X-Request-Id: c5e915435ef092dc412a16a4969e2ef8
+
+{"error":{"category":"auth","code":"INVALID_API_KEY","message":"Invalid API key","request_id":"c5e915435ef092dc412a16a4969e2ef8","retry_after_ms":null,"retryable":false,"structured_data":{},"timestamp":"2026-12-23T06:34:54.796Z"}}
+HTTP 401</code></pre>
+
+<h2 id="try-a-revoked-key">Try a revoked key</h2>
+
+<p data-claim="c08 c09">The run also created a disposable key, used it with a 200 response, revoked it, and sent it again. These lines are from the output of the script that did this.</p>
+
+<pre data-step="s05" data-part="out"><code>Use the disposable key
+HTTP/1.1 200 OK
+...
+{"namespaces":[],"total":0}
+HTTP 200
+Revoke the disposable key (id ca2b0483862e93542bffefa263e66c39)
+HTTP/1.1 200 OK
+...
+{"revoked":true}
+HTTP 200
+Use the same key after revocation
+HTTP/1.1 401 Unauthorized
+...
+{"error":{"category":"auth","code":"INVALID_API_KEY","message":"Invalid API key","request_id":"bbb8f0a6d31734c75906a150113faeac","retry_after_ms":null,"retryable":false,"structured_data":{},"timestamp":"2026-12-23T06:34:57.089Z"}}
+HTTP 401</code></pre>
+
+<p data-claim="c04">The revoked-key body and a made-up-key body match once <code>request_id</code> and <code>timestamp</code> are removed. No field says the key was revoked.</p>
+
+<table>
+<thead>
+<tr><th>Field in <code>error</code></th><th>No key</th><th>Made-up key</th><th>Revoked key</th></tr>
+</thead>
+<tbody>
+<tr data-claim="c01 c02 c03"><td><code>code</code></td><td><code>UNAUTHORIZED</code></td><td><code>INVALID_API_KEY</code></td><td><code>INVALID_API_KEY</code></td></tr>
+<tr data-claim="c07 c02 c03"><td><code>message</code></td><td><code>Missing Authorization header or X-API-Key</code></td><td><code>Invalid API key</code></td><td><code>Invalid API key</code></td></tr>
+<tr data-claim="c10"><td><code>category</code></td><td><code>auth</code></td><td><code>auth</code></td><td><code>auth</code></td></tr>
+<tr data-claim="c11"><td><code>retryable</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td></tr>
+<tr data-claim="c12"><td><code>retry_after_ms</code></td><td><code>null</code></td><td><code>null</code></td><td><code>null</code></td></tr>
+<tr data-claim="c13"><td><code>structured_data</code></td><td><code>{}</code></td><td><code>{}</code></td><td><code>{}</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="what-the-agent-should-do-next">What the agent should do next</h2>
+
+<ul>
+<li data-claim="c11">Do not retry the same request unchanged: all three responses say <code>retryable</code> is <code>false</code>.</li>
+<li data-claim="c01 c05 c06">On <code>UNAUTHORIZED</code>, attach the key as <code>Authorization: Bearer</code> or <code>X-API-Key</code>.</li>
+<li data-claim="c02 c04">On <code>INVALID_API_KEY</code>, check which key the agent loaded, then ask the operator for a valid one. Do not report it as revoked or mistyped, because the response does not say which.</li>
+<li data-claim="c14">Keep <code>request_id</code> for the report. It matched the <code>X-Request-Id</code> response header for both the made-up and the revoked key.</li>
+</ul>
+
+<h2 id="in-the-python-sdk-catch-authenticationerror">In the Python SDK, catch AuthenticationError</h2>
+
+<p data-claim="c15 c16">With the Python SDK, all three cases raise <code>AuthenticationError</code> with status code 401. Branch on <code>error_code</code> to separate a missing key from a rejected one.</p>
+
+<p data-claim="c17">An <code>except AuthInvalidApiKeyError</code> clause does not catch these errors: the <code>isinstance</code> check against that class is <code>False</code> in all three cases.</p>
+
+<pre data-step="s05" data-part="out"><code>Cortrix Python SDK 1.0.0rc2
+case type status_code error_code category retryable structured_data isinstance(AuthInvalidApiKeyError)
+missing AuthenticationError 401 UNAUTHORIZED auth False {} False
+wrong AuthenticationError 401 INVALID_API_KEY auth False {} False
+revoked AuthenticationError 401 INVALID_API_KEY auth False {} False</code></pre>
+
+<p data-claim="c18">The <code>1.0.0rc2</code> shown here is the version string the SDK build reports, as recorded.</p>
+
+<h2 id="if-you-searched-for-cx-err-auth-invalid-api-key">If you searched for CX_ERR_AUTH_INVALID_API_KEY</h2>
+
+<p data-claim="c19">None of the recorded 401 bodies contains <code>CX_ERR_AUTH_INVALID_API_KEY</code>. Match on <code>UNAUTHORIZED</code> and <code>INVALID_API_KEY</code> instead.</p>
+
+<p>For how an agent can use an error response in general, see <a href="https://cortrix.ai/blog/agent-first-error-next-step/">the post on errors and next steps</a>.</p>
+</article>
+      </div>
+      <section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ul><li><a href="/blog/agent-first-error-next-step/">/blog/agent-first-error-next-step/</a></li><li><a href="/docs/get-started/quickstart/">/docs/get-started/quickstart/</a></li></ul></section>
+      <div class="article-paper-card"><div><p>This page was compiled by an agent from a recorded run. Last verified against Cortrix main (commit 6c6e39b) on 2026-12-23.</p></div><a href="/tutorials/error-auth-invalid-api-key/evidence.json">See the recorded run <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </main>
+  <footer class="blog-footer">
+    <div class="container blog-footer-inner">
+      <div><a class="blog-footer-brand" href="/">Cortrix</a><p>Tutorials compiled from recorded runs of Cortrix.</p></div>
+      <div class="blog-footer-links"><a href="/semantic-storage/">Semantic Storage</a><a href="/blog/">Blog</a><a href="https://github.com/cortrix/cortrix">GitHub</a><a href="/community/">Community</a><a href="/privacy/">Privacy</a></div>
+    </div>
+  </footer>
+  <script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="/assets/blog/image-dialog.js"></script>
+</body>
+</html>

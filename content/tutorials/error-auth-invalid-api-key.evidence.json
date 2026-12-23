@@ -1,0 +1,358 @@
+{
+  "schema": "autolane-evidence-1",
+  "page": "20261223-AQ-002-error-auth-invalid-api-key",
+  "captured_at": "2026-12-23T14:34:57+08:00",
+  "capture": {
+    "tool": "autolane-capture",
+    "tool_commit": "6c23ae017c67b44f8716ec1ae027c6cfd400b418",
+    "plan_sha256": "d7433c2f2ec809934e1c57b76b6e236ea0dc3821bac4e00582ecf7937d8396d3"
+  },
+  "cortrix": {
+    "release_tag": null,
+    "commit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "image_id": "sha256:bee341f7bfbb3c3277d12b381bc1829385a795905a26f3e8527c58edc119c841",
+    "server_version": "{\"version\":\"1.0.0-rc.2\"}",
+    "packages": {
+      "cortrix": "main@6c6e39b10cc3"
+    },
+    "python_sdk_version": "1.0.0rc2"
+  },
+  "environment": {
+    "host_class": "linux-x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "docker": "29.7.2",
+    "auth": "on, one configured admin key",
+    "image_provenance": "source: cortrix/cortrix main 6c6e39b10cc3657bfb478bf4e93d1689febe00f6 (git archive, 2026-12-21); runtime layout of the v1.0.0-rc.2 image",
+    "llm_calls": 0
+  },
+  "steps": [
+    {
+      "id": "s01",
+      "title": "List namespaces with a Bearer API key",
+      "exit_code": 0,
+      "duration_ms": 731,
+      "stdout_sha256": "a53955e0c55e5997b31e83c815b9dcbce7edc9f60f368c8cefe4507025f5e0de",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"namespaces\":["
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -q -sS -H \"Authorization: Bearer $CORTRIX_ADMIN_API_KEY\" -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces\"\n",
+      "stdout": "{\"namespaces\":[],\"total\":0}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s02",
+      "title": "List namespaces without a credential",
+      "exit_code": 0,
+      "duration_ms": 729,
+      "stdout_sha256": "6631ab5b4803151ca61ec46d7d2213f85dd54d9ac7fc235c12a4c87951943fe6",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 401",
+          "\"code\":\"UNAUTHORIZED\"",
+          "\"message\":\"Missing Authorization header or X-API-Key\"",
+          "X-Request-Id:",
+          "\"request_id\":\"",
+          "\"category\":\"auth\"",
+          "\"retryable\":false",
+          "\"retry_after_ms\":null",
+          "\"structured_data\":{}",
+          "\"timestamp\":\""
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -q -sS -i -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces\"\n",
+      "stdout": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 253\nX-Frame-Options: DENY\nX-Request-Id: d25559f7e2915377dd7a1261c4fc4324\n\n{\"error\":{\"category\":\"auth\",\"code\":\"UNAUTHORIZED\",\"message\":\"Missing Authorization header or X-API-Key\",\"request_id\":\"d25559f7e2915377dd7a1261c4fc4324\",\"retry_after_ms\":null,\"retryable\":false,\"structured_data\":{},\"timestamp\":\"2026-12-23T06:34:54.061Z\"}}\nHTTP 401\n",
+      "stderr": ""
+    },
+    {
+      "id": "s03",
+      "title": "List namespaces with a made-up key",
+      "exit_code": 0,
+      "duration_ms": 733,
+      "stdout_sha256": "7f4a2d94d48b06e8ddd17ec7f15aaa95182aed303f7a68c2679ff6ed5a962d4f",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 401",
+          "\"code\":\"INVALID_API_KEY\"",
+          "\"message\":\"Invalid API key\"",
+          "X-Request-Id:",
+          "\"request_id\":\"",
+          "\"category\":\"auth\"",
+          "\"retryable\":false",
+          "\"retry_after_ms\":null",
+          "\"structured_data\":{}",
+          "\"timestamp\":\""
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -q -sS -i -H 'X-API-Key: not-a-valid-cortrix-key' -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces\"\n",
+      "stdout": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 230\nX-Frame-Options: DENY\nX-Request-Id: c5e915435ef092dc412a16a4969e2ef8\n\n{\"error\":{\"category\":\"auth\",\"code\":\"INVALID_API_KEY\",\"message\":\"Invalid API key\",\"request_id\":\"c5e915435ef092dc412a16a4969e2ef8\",\"retry_after_ms\":null,\"retryable\":false,\"structured_data\":{},\"timestamp\":\"2026-12-23T06:34:54.796Z\"}}\nHTTP 401\n",
+      "stderr": ""
+    },
+    {
+      "id": "s04",
+      "title": "List namespaces with X-API-Key",
+      "exit_code": 0,
+      "duration_ms": 827,
+      "stdout_sha256": "a53955e0c55e5997b31e83c815b9dcbce7edc9f60f368c8cefe4507025f5e0de",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "HTTP 200",
+          "\"namespaces\":["
+        ]
+      },
+      "expect_met": true,
+      "cmd": "curl -q -sS -H \"X-API-Key: $CORTRIX_ADMIN_API_KEY\" -w '\\nHTTP %{http_code}\\n' \"$CORTRIX_URL/api/v1/namespaces\"\n",
+      "stdout": "{\"namespaces\":[],\"total\":0}\nHTTP 200\n",
+      "stderr": ""
+    },
+    {
+      "id": "s05",
+      "title": "Compare a revoked key with a made-up key and inspect the SDK exceptions",
+      "exit_code": 0,
+      "duration_ms": 1906,
+      "stdout_sha256": "6c31e4b636be94f8707b9ccac33feeee56affd43558c8a8ef7106b9b62f07051",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "Create a disposable key",
+          "\"id\":\"",
+          "\"key\":\"<redacted>\"",
+          "\nHTTP 200\nUse the disposable key\n",
+          "\nHTTP 200\nRevoke the disposable key (id ",
+          "{\"revoked\":true}\nHTTP 200\nUse the same key after revocation\n",
+          "\nHTTP 401\nWrong and revoked response bodies match after removing request_id and timestamp",
+          "X-Request-Id matches error.request_id in both responses",
+          "\"code\":\"INVALID_API_KEY\"",
+          "\"message\":\"Invalid API key\"",
+          "\"category\":\"auth\"",
+          "\"retryable\":false",
+          "\"retry_after_ms\":null",
+          "\"structured_data\":{}",
+          "\"timestamp\":\"",
+          "Cortrix Python SDK 1.0.0rc2",
+          "missing AuthenticationError 401 UNAUTHORIZED auth False {} False",
+          "wrong AuthenticationError 401 INVALID_API_KEY auth False {} False",
+          "revoked AuthenticationError 401 INVALID_API_KEY auth False {} False"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "python3 fixtures/key_lifecycle.py\n",
+      "stdout": "Made-up key for comparison\nHTTP/1.1 401 Unauthorized\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 230\nX-Frame-Options: DENY\nX-Request-Id: 8d6d88ea72a40f3ba39ef22164c8be57\n\n{\"error\":{\"category\":\"auth\",\"code\":\"INVALID_API_KEY\",\"message\":\"Invalid API key\",\"request_id\":\"8d6d88ea72a40f3ba39ef22164c8be57\",\"retry_after_ms\":null,\"retryable\":false,\"structured_data\":{},\"timestamp\":\"2026-12-23T06:34:57.015Z\"}}\nHTTP 401\nCreate a disposable key\nHTTP/1.1 200 OK\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 246\nX-Frame-Options: DENY\nX-Request-Id: 0aa79da9e2c430a18880ea84bab848e9\n\n{\"created_at\":1798007697029,\"expires_at\":null,\"id\":\"ca2b0483862e93542bffefa263e66c39\",\"key\":\"<redacted>\",\"name\":\"aq-002-e04a4bc1dc344ab5a818926ad6ab885b\",\"user_id\":\"default_tenant\"}\nHTTP 200\nUse the disposable key\nHTTP/1.1 200 OK\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 27\nX-Frame-Options: DENY\nX-Request-Id: 20dfc0edfac9bb7bc26cd7626ffac2f1\n\n{\"namespaces\":[],\"total\":0}\nHTTP 200\nRevoke the disposable key (id ca2b0483862e93542bffefa263e66c39)\nHTTP/1.1 200 OK\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 16\nX-Frame-Options: DENY\nX-Request-Id: 49df4abd1bf8081335d1da6af406edff\n\n{\"revoked\":true}\nHTTP 200\nUse the same key after revocation\nHTTP/1.1 401 Unauthorized\nContent-Type: application/json\nKeep-Alive: timeout=5, max=100\nReferrer-Policy: no-referrer\nX-Content-Type-Options: nosniff\nContent-Length: 230\nX-Frame-Options: DENY\nX-Request-Id: bbb8f0a6d31734c75906a150113faeac\n\n{\"error\":{\"category\":\"auth\",\"code\":\"INVALID_API_KEY\",\"message\":\"Invalid API key\",\"request_id\":\"bbb8f0a6d31734c75906a150113faeac\",\"retry_after_ms\":null,\"retryable\":false,\"structured_data\":{},\"timestamp\":\"2026-12-23T06:34:57.089Z\"}}\nHTTP 401\nWrong and revoked response bodies match after removing request_id and timestamp\nX-Request-Id matches error.request_id in both responses\nCortrix Python SDK 1.0.0rc2\ncase type status_code error_code category retryable structured_data isinstance(AuthInvalidApiKeyError)\nmissing AuthenticationError 401 UNAUTHORIZED auth False {} False\nwrong AuthenticationError 401 INVALID_API_KEY auth False {} False\nrevoked AuthenticationError 401 INVALID_API_KEY auth False {} False\n",
+      "stderr": ""
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "text": "A request with no key gets 401 with error.code UNAUTHORIZED.",
+      "kind": "error",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"code\":\"UNAUTHORIZED\""
+    },
+    {
+      "id": "c02",
+      "text": "A made-up key gets 401 with code INVALID_API_KEY and message Invalid API key.",
+      "kind": "error",
+      "steps": [
+        "s03"
+      ],
+      "quote": "\"code\":\"INVALID_API_KEY\",\"message\":\"Invalid API key\""
+    },
+    {
+      "id": "c03",
+      "text": "A revoked key gets 401 with code INVALID_API_KEY and message Invalid API key.",
+      "kind": "error",
+      "steps": [
+        "s05"
+      ],
+      "quote": "\"code\":\"INVALID_API_KEY\",\"message\":\"Invalid API key\",\"request_id\":\"bbb8f0a6d31734c75906a150113faeac\""
+    },
+    {
+      "id": "c04",
+      "text": "The wrong-key and revoked-key bodies match after removing request_id and timestamp, so neither says which case it is.",
+      "kind": "behavior",
+      "steps": [
+        "s05"
+      ],
+      "quote": "Wrong and revoked response bodies match after removing request_id and timestamp"
+    },
+    {
+      "id": "c05",
+      "text": "The admin key sent as a Bearer token lists namespaces with status 200.",
+      "kind": "behavior",
+      "steps": [
+        "s01"
+      ],
+      "quote": "HTTP 200"
+    },
+    {
+      "id": "c06",
+      "text": "The admin key sent in the X-API-Key header lists namespaces with status 200.",
+      "kind": "behavior",
+      "steps": [
+        "s04"
+      ],
+      "quote": "HTTP 200"
+    },
+    {
+      "id": "c07",
+      "text": "The missing-key message is Missing Authorization header or X-API-Key.",
+      "kind": "error",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"message\":\"Missing Authorization header or X-API-Key\""
+    },
+    {
+      "id": "c08",
+      "text": "A newly created disposable key was accepted with status 200.",
+      "kind": "behavior",
+      "steps": [
+        "s05"
+      ],
+      "quote": "Use the disposable key"
+    },
+    {
+      "id": "c09",
+      "text": "Revoking the disposable key returned revoked true.",
+      "kind": "output",
+      "steps": [
+        "s05"
+      ],
+      "quote": "{\"revoked\":true}"
+    },
+    {
+      "id": "c10",
+      "text": "All three 401 bodies have category auth.",
+      "kind": "error",
+      "steps": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "quote": "\"category\":\"auth\""
+    },
+    {
+      "id": "c11",
+      "text": "All three 401 bodies have retryable false.",
+      "kind": "error",
+      "steps": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "quote": "\"retryable\":false"
+    },
+    {
+      "id": "c12",
+      "text": "All three 401 bodies have retry_after_ms null.",
+      "kind": "error",
+      "steps": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "quote": "\"retry_after_ms\":null"
+    },
+    {
+      "id": "c13",
+      "text": "All three 401 bodies have an empty structured_data object.",
+      "kind": "error",
+      "steps": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "quote": "\"structured_data\":{}"
+    },
+    {
+      "id": "c14",
+      "text": "The X-Request-Id header matched error.request_id for both the made-up and revoked keys.",
+      "kind": "behavior",
+      "steps": [
+        "s05"
+      ],
+      "quote": "X-Request-Id matches error.request_id in both responses"
+    },
+    {
+      "id": "c15",
+      "text": "The Python SDK raises AuthenticationError with status code 401 for missing, wrong and revoked keys.",
+      "kind": "error",
+      "steps": [
+        "s05"
+      ],
+      "quote": "revoked AuthenticationError 401 INVALID_API_KEY auth False {} False"
+    },
+    {
+      "id": "c16",
+      "text": "The SDK error_code is UNAUTHORIZED for a missing key and INVALID_API_KEY for a wrong or revoked key.",
+      "kind": "error",
+      "steps": [
+        "s05"
+      ],
+      "quote": "missing AuthenticationError 401 UNAUTHORIZED auth False {} False\nwrong AuthenticationError 401 INVALID_API_KEY auth False {} False"
+    },
+    {
+      "id": "c17",
+      "text": "None of the three SDK exceptions is an instance of AuthInvalidApiKeyError.",
+      "kind": "behavior",
+      "steps": [
+        "s05"
+      ],
+      "quote": "isinstance(AuthInvalidApiKeyError)\nmissing AuthenticationError 401 UNAUTHORIZED auth False {} False"
+    },
+    {
+      "id": "c18",
+      "text": "The SDK build reports version string 1.0.0rc2.",
+      "kind": "output",
+      "steps": [
+        "s05"
+      ],
+      "quote": "Cortrix Python SDK 1.0.0rc2"
+    },
+    {
+      "id": "c19",
+      "text": "The recorded 401 bodies use the codes UNAUTHORIZED and INVALID_API_KEY, not CX_ERR_AUTH_INVALID_API_KEY.",
+      "kind": "error",
+      "steps": [
+        "s02",
+        "s03",
+        "s05"
+      ],
+      "quote": "\"category\":\"auth\",\"code\":\""
+    }
+  ],
+  "public_refs": [
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/api/components/errors.yaml",
+      "why": "API error examples naming CX_ERR_AUTH_INVALID_API_KEY."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/sdk/python/cortrix/_exceptions.py",
+      "why": "SDK mapping from CX_ERR_AUTH_INVALID_API_KEY to AuthInvalidApiKeyError."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/auth/api_key_auth.cpp",
+      "why": "API key authentication returns the same status when key validation fails."
+    },
+    {
+      "url": "https://cortrix.ai/blog/agent-first-error-next-step/",
+      "why": "Background on how agents choose their next action from the error envelope."
+    }
+  ],
+  "redaction": {
+    "rules_version": "1",
+    "replaced": {}
+  }
+}
