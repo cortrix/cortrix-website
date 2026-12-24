@@ -1,0 +1,528 @@
+{
+  "schema": "autolane-evidence-1",
+  "page": "20261224-AQ-004-concept-semantic-storage-example",
+  "captured_at": "2026-12-24T11:42:10+08:00",
+  "capture": {
+    "tool": "autolane-capture",
+    "tool_commit": "2916691eb23e6823756e9b49aa3b68e3ccc8df40",
+    "plan_sha256": "191fe22304b6c88a461b58b479315b2244019e23e9ae4795178495dd53d017b1"
+  },
+  "cortrix": {
+    "release_tag": null,
+    "commit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "image_id": "sha256:bee341f7bfbb3c3277d12b381bc1829385a795905a26f3e8527c58edc119c841",
+    "server_version": "{\"version\":\"1.0.0-rc.2\"}",
+    "packages": {
+      "cortrix": "main@6c6e39b10cc3"
+    },
+    "python_sdk_version": "1.0.0rc2"
+  },
+  "environment": {
+    "host_class": "linux-x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "docker": "29.7.2",
+    "auth": "off (shipped default)",
+    "image_provenance": "source: cortrix/cortrix main 6c6e39b10cc3657bfb478bf4e93d1689febe00f6 (git archive, 2026-12-21); runtime layout of the v1.0.0-rc.2 image",
+    "llm_calls": 0
+  },
+  "steps": [
+    {
+      "id": "s01",
+      "title": "Read the complete Python example",
+      "exit_code": 0,
+      "duration_ms": 1181,
+      "stdout_sha256": "952dbc8f09190e3eacc0ddbf892ffe8b2f6be57af6d65ad807996b7c6a7bb620",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "QUESTION = \"Which vehicle travels underwater?\"",
+          "TARGET = \"submarine.txt\"",
+          "CONTROL = \"ballast tanks\"",
+          "\"search_config\": {\"enable_vector\": False, \"enable_bm25\": True}",
+          "\"rerank\": False",
+          "\"granularity\": \"chunk\"",
+          "\"top_k\": 10",
+          "http.post(documents_url, files=",
+          "response = http.get(f\"{documents_url}/{doc_id}/status\")",
+          "listed = record_response(http.get(documents_url))",
+          "client.search(namespace, QUESTION, **KEYWORD_SETTINGS)",
+          "client.search(namespace, CONTROL, **KEYWORD_SETTINGS)",
+          "client.search(namespace, QUESTION)"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "cat fixtures/semantic-storage.py\n",
+      "stdout": "import json\nimport os\nimport re\nfrom pathlib import Path\nfrom time import sleep\nfrom uuid import uuid4\n\nimport httpx\nfrom cortrix import Cortrix\n\nQUESTION = \"Which vehicle travels underwater?\"\nTARGET = \"submarine.txt\"\nCONTROL = \"ballast tanks\"\nKEYWORD_SETTINGS = {\n    \"search_config\": {\"enable_vector\": False, \"enable_bm25\": True},\n    \"rerank\": False,\n    \"granularity\": \"chunk\",\n    \"top_k\": 10,\n}\n\n\ndef emit(**fields):\n    print(json.dumps(fields), flush=True)\n\n\ndef words(text):\n    return set(re.findall(r\"[^\\W_]+\", text.lower()))\n\n\ndef show_fixtures():\n    documents = sorted(Path(\"fixtures/documents\").glob(\"*.txt\"))\n    emit(question=QUESTION, expected_answer=TARGET)\n    for path in documents:\n        content = path.read_text(encoding=\"utf-8\").strip()\n        shared = words(QUESTION) & (words(path.name) | words(content))\n        emit(file=path.name, text=content, shared_words=sorted(shared))\n    return documents\n\n\ndef record_response(response):\n    response.read()\n    emit(http_status=response.status_code, body=response.json())\n    response.raise_for_status()\n    return response.json()\n\n\ndef record_query(response):\n    if response.request.url.path == \"/api/v1/query\":\n        record_response(response)\n\n\ndef wait_until_ready(http, documents_url, filename, doc_id):\n    for attempt in range(120):\n        response = http.get(f\"{documents_url}/{doc_id}/status\")\n        response.raise_for_status()\n        status = response.json()[\"status\"]\n        if status == \"ready\":\n            emit(ready=filename, body=response.json())\n            return\n        if status not in {\"pending\", \"processing\"}:\n            record_response(response)\n            raise SystemExit(f\"{filename}: {status}\")\n        if attempt < 119:\n            sleep(1)\n    raise SystemExit(f\"{filename}: still {status} after 120 status checks\")\n\n\ndef show_results(mode, result):\n    emit(mode=mode, count=len(result.results), namespaces_failed=result.meta.namespaces_failed or [])\n    target_rank = None\n    for rank, item in enumerate(result.results, start=1):\n        filename = (item.metadata or {}).get(\"source_path\")\n        if filename == TARGET and target_rank is None:\n            target_rank = rank\n        emit(\n            mode=mode, rank=rank, file=filename, score=item.score,\n            rerank_score=item.rerank_score, preview=(item.content or \"\")[:100],\n        )\n    emit(mode=mode, target_rank=target_rank)\n\n\ndef main():\n    documents = show_fixtures()\n    base_url = os.environ[\"CORTRIX_URL\"].rstrip(\"/\")\n    api = f\"{base_url}/api/v1\"\n    namespace = f\"semantic-storage-{uuid4().hex[:12]}\"\n    documents_url = f\"{api}/namespaces/{namespace}/documents\"\n\n    with httpx.Client(timeout=30, event_hooks={\"response\": [record_query]}) as http:\n        health = record_response(http.get(f\"{api}/health\"))\n        if health[\"llm_enabled\"]:\n            raise SystemExit(\"Run this example with the server LLM disabled.\")\n        record_response(http.get(f\"{api}/system/health/ready\"))\n        record_response(http.post(f\"{api}/namespaces\", json={\"name\": namespace}))\n\n        uploads = {}\n        for path in documents:\n            with path.open(\"rb\") as file:\n                response = http.post(documents_url, files={\"file\": (path.name, file, \"text/plain\")})\n            body = record_response(response)\n            uploads[path.name] = body[\"doc_id\"]\n\n        for filename, doc_id in uploads.items():\n            wait_until_ready(http, documents_url, filename, doc_id)\n\n        listed = record_response(http.get(documents_url))\n        for document in listed[\"documents\"]:\n            emit(listed=document[\"source_path\"], block_count=document[\"block_count\"])\n\n        with Cortrix(base_url=base_url, http_client=http, max_retries=0) as client:\n            emit(mode=\"keyword\", query=QUESTION)\n            show_results(\"keyword\", client.search(namespace, QUESTION, **KEYWORD_SETTINGS))\n\n            emit(mode=\"control\", query=CONTROL)\n            show_results(\"control\", client.search(namespace, CONTROL, **KEYWORD_SETTINGS))\n\n            emit(mode=\"default\", query=QUESTION)\n            show_results(\"default\", client.search(namespace, QUESTION))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+      "stderr": ""
+    },
+    {
+      "id": "s02",
+      "title": "Store the ten passages and run the three queries",
+      "exit_code": 0,
+      "duration_ms": 11137,
+      "stdout_sha256": "0fda76cb6d432bb5ab3d23b3b4fdf4b9844251448d376e8c695ba68a7b673fdc",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "{\"question\": \"Which vehicle travels underwater?\", \"expected_answer\": \"submarine.txt\"}",
+          "{\"file\": \"eclipse.txt\", \"text\": \"A lunar eclipse occurs when Earth casts its shadow across the moon.\", \"shared_words\": []}",
+          "{\"file\": \"electric-car.txt\", \"text\": \"An electric car uses a rechargeable battery to power its motor.\", \"shared_words\": []}",
+          "{\"file\": \"ferry.txt\", \"text\": \"A ferry carries commuters across rivers on an open deck.\", \"shared_words\": []}",
+          "{\"file\": \"honeybees.txt\", \"text\": \"Honeybees communicate the direction of flowering plants by dancing inside the hive.\", \"shared_words\": []}",
+          "{\"file\": \"maple-syrup.txt\", \"text\": \"Boiling maple sap removes excess moisture and concentrates its sugars.\", \"shared_words\": []}",
+          "{\"file\": \"piano.txt\", \"text\": \"Felt hammers strike piano strings when a musician presses the keys.\", \"shared_words\": []}",
+          "{\"file\": \"prism.txt\", \"text\": \"A glass prism bends sunlight and separates it into different colors.\", \"shared_words\": []}",
+          "{\"file\": \"snorkeling.txt\", \"text\": \"A snorkel lets swimmers breathe near the surface while watching fish.\", \"shared_words\": []}",
+          "{\"file\": \"sourdough.txt\", \"text\": \"Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor.\", \"shared_words\": []}",
+          "{\"file\": \"submarine.txt\", \"text\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\", \"shared_words\": []}",
+          "\"version\": \"1.0.0-rc.2\"",
+          "\"llm_enabled\": false",
+          "\"embedding_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true",
+          "\"reranker_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true",
+          "\"http_status\": 201",
+          "\"name\": \"semantic-storage-",
+          "\"source_path\": \"eclipse.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"electric-car.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"ferry.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"honeybees.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"maple-syrup.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"piano.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"prism.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"snorkeling.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"sourdough.txt\", \"status\": \"pending\"",
+          "\"source_path\": \"submarine.txt\", \"status\": \"pending\"",
+          "\"ready\": \"eclipse.txt\"",
+          "\"ready\": \"electric-car.txt\"",
+          "\"ready\": \"ferry.txt\"",
+          "\"ready\": \"honeybees.txt\"",
+          "\"ready\": \"maple-syrup.txt\"",
+          "\"ready\": \"piano.txt\"",
+          "\"ready\": \"prism.txt\"",
+          "\"ready\": \"snorkeling.txt\"",
+          "\"ready\": \"sourdough.txt\"",
+          "\"ready\": \"submarine.txt\"",
+          "{\"ready\": \"submarine.txt\", \"body\": {\"block_count\": 0",
+          "\"total_count\": 10",
+          "\"listed\": \"eclipse.txt\", \"block_count\": 2",
+          "\"listed\": \"electric-car.txt\", \"block_count\": 2",
+          "\"listed\": \"ferry.txt\", \"block_count\": 2",
+          "\"listed\": \"honeybees.txt\", \"block_count\": 2",
+          "\"listed\": \"maple-syrup.txt\", \"block_count\": 2",
+          "\"listed\": \"piano.txt\", \"block_count\": 2",
+          "\"listed\": \"prism.txt\", \"block_count\": 2",
+          "\"listed\": \"snorkeling.txt\", \"block_count\": 2",
+          "\"listed\": \"sourdough.txt\", \"block_count\": 2",
+          "\"listed\": \"submarine.txt\", \"block_count\": 2",
+          "{\"mode\": \"keyword\", \"query\": \"Which vehicle travels underwater?\"}",
+          "{\"mode\": \"keyword\", \"count\": 0, \"namespaces_failed\": []}",
+          "\"results\": []",
+          "{\"mode\": \"control\", \"query\": \"ballast tanks\"}",
+          "{\"mode\": \"control\", \"count\": 1, \"namespaces_failed\": []}",
+          "{\"mode\": \"control\", \"rank\": 1, \"file\": \"submarine.txt\", \"score\":",
+          "{\"mode\": \"default\", \"query\": \"Which vehicle travels underwater?\"}",
+          "{\"mode\": \"default\", \"count\":",
+          "{\"mode\": \"default\", \"rank\": 1, \"file\":",
+          "\"rerank_score\":",
+          "\"preview\":",
+          "{\"mode\": \"default\", \"target_rank\":",
+          "\"meta\":"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "python3 fixtures/semantic-storage.py\n",
+      "stdout": "{\"question\": \"Which vehicle travels underwater?\", \"expected_answer\": \"submarine.txt\"}\n{\"file\": \"eclipse.txt\", \"text\": \"A lunar eclipse occurs when Earth casts its shadow across the moon.\", \"shared_words\": []}\n{\"file\": \"electric-car.txt\", \"text\": \"An electric car uses a rechargeable battery to power its motor.\", \"shared_words\": []}\n{\"file\": \"ferry.txt\", \"text\": \"A ferry carries commuters across rivers on an open deck.\", \"shared_words\": []}\n{\"file\": \"honeybees.txt\", \"text\": \"Honeybees communicate the direction of flowering plants by dancing inside the hive.\", \"shared_words\": []}\n{\"file\": \"maple-syrup.txt\", \"text\": \"Boiling maple sap removes excess moisture and concentrates its sugars.\", \"shared_words\": []}\n{\"file\": \"piano.txt\", \"text\": \"Felt hammers strike piano strings when a musician presses the keys.\", \"shared_words\": []}\n{\"file\": \"prism.txt\", \"text\": \"A glass prism bends sunlight and separates it into different colors.\", \"shared_words\": []}\n{\"file\": \"snorkeling.txt\", \"text\": \"A snorkel lets swimmers breathe near the surface while watching fish.\", \"shared_words\": []}\n{\"file\": \"sourdough.txt\", \"text\": \"Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor.\", \"shared_words\": []}\n{\"file\": \"submarine.txt\", \"text\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\", \"shared_words\": []}\n{\"http_status\": 200, \"body\": {\"components\": {\"config\": \"ok\", \"logging\": \"ok\", \"namespace_manager\": \"ok\", \"parser\": \"disabled\"}, \"llm_enabled\": false, \"llm_model\": \"\", \"llm_provider\": \"\", \"status\": \"healthy\", \"uptime_seconds\": 35, \"version\": \"1.0.0-rc.2\"}}\n{\"http_status\": 200, \"body\": {\"components\": {\"catalog\": {\"catalog_db_open\": true, \"status\": \"ok\"}, \"disk\": {\"stage\": \"normal\", \"status\": \"ok\"}, \"embedding_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true, \"policy_mismatch\": false, \"preferred_ep\": \"cpu\", \"status\": \"ok\"}, \"quickstart_demo\": {\"proof_file_present\": true, \"status\": \"ok\"}, \"reranker_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true, \"policy_mismatch\": false, \"preferred_ep\": \"cpu\", \"status\": \"ok\"}, \"secret_provider\": {\"provider_type\": \"env\", \"status\": \"ok\"}, \"spc_pipeline\": {\"queue_depth\": 0, \"status\": \"ok\", \"workers\": 2}}, \"status\": \"ready\", \"version\": \"1.0.0-rc.2\"}}\n{\"http_status\": 201, \"body\": {\"block_count\": 0, \"created_at\": 1798083722038, \"doc_count\": 0, \"name\": \"semantic-storage-849c18b11de7\", \"namespace\": \"semantic-storage-849c18b11de7\", \"status\": \"active\", \"updated_at\": 1798083722038}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"9d820fadb382df0052992a694aca9dd8023241679aafefa2432575830f275158\", \"doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"eclipse.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"75f7b66b8ca8ba65e5cdb2620fea7136ff0605fe26e97fef297ab174ddc0a545\", \"doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"electric-car.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"4af4f243a5d51172b763b641d5acf6f0fd55a565e0bc674fa0026d6c6d805690\", \"doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"ferry.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"afa469fc8da9a5852e95f1d95c4b3957d456cde7bbe292af87018ed4c6143f3e\", \"doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"honeybees.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"cb8d37cb46c5cdb7682f879daf457d4df727e560184116962ef33fd0e974163c\", \"doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"maple-syrup.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"949df4a251dec93ad18fe2cc870f459007dbe7e3a9c1d363fa01308597d6e963\", \"doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"piano.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"eed0b277c444e5477877994b17f1f4e9865e319ddaadae7e6edfae3c1d792a2f\", \"doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"prism.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"8477378a282d19d269327e09e5586a393d694fc843f8965f85bcaddcdb13cfb3\", \"doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"snorkeling.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"4875dfa59ce6c9748b203c87caf477e3fd8f8212fcc3b2698619fa725184ef4f\", \"doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"sourdough.txt\", \"status\": \"pending\"}}\n{\"http_status\": 201, \"body\": {\"content_hash\": \"1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85\", \"doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"submarine.txt\", \"status\": \"pending\"}}\n{\"ready\": \"eclipse.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"9d820fadb382df0052992a694aca9dd8023241679aafefa2432575830f275158\", \"created_at\": \"2026-12-24T03:42:02.247Z\", \"doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"error_message\": \"\", \"file_size\": 68, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"eclipse.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:02.967Z\"}}\n{\"ready\": \"electric-car.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"75f7b66b8ca8ba65e5cdb2620fea7136ff0605fe26e97fef297ab174ddc0a545\", \"created_at\": \"2026-12-24T03:42:02.307Z\", \"doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"error_message\": \"\", \"file_size\": 64, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"electric-car.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:02.990Z\"}}\n{\"ready\": \"ferry.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"4af4f243a5d51172b763b641d5acf6f0fd55a565e0bc674fa0026d6c6d805690\", \"created_at\": \"2026-12-24T03:42:02.354Z\", \"doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"error_message\": \"\", \"file_size\": 57, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"ferry.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:03.584Z\"}}\n{\"ready\": \"honeybees.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"afa469fc8da9a5852e95f1d95c4b3957d456cde7bbe292af87018ed4c6143f3e\", \"created_at\": \"2026-12-24T03:42:02.400Z\", \"doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"error_message\": \"\", \"file_size\": 84, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"honeybees.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:03.666Z\"}}\n{\"ready\": \"maple-syrup.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"cb8d37cb46c5cdb7682f879daf457d4df727e560184116962ef33fd0e974163c\", \"created_at\": \"2026-12-24T03:42:02.453Z\", \"doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"error_message\": \"\", \"file_size\": 71, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"maple-syrup.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.128Z\"}}\n{\"ready\": \"piano.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"949df4a251dec93ad18fe2cc870f459007dbe7e3a9c1d363fa01308597d6e963\", \"created_at\": \"2026-12-24T03:42:02.505Z\", \"doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"error_message\": \"\", \"file_size\": 68, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"piano.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.315Z\"}}\n{\"ready\": \"prism.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"eed0b277c444e5477877994b17f1f4e9865e319ddaadae7e6edfae3c1d792a2f\", \"created_at\": \"2026-12-24T03:42:02.561Z\", \"doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"error_message\": \"\", \"file_size\": 69, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"prism.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.728Z\"}}\n{\"ready\": \"snorkeling.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"8477378a282d19d269327e09e5586a393d694fc843f8965f85bcaddcdb13cfb3\", \"created_at\": \"2026-12-24T03:42:02.621Z\", \"doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"error_message\": \"\", \"file_size\": 70, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"snorkeling.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.964Z\"}}\n{\"ready\": \"sourdough.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"4875dfa59ce6c9748b203c87caf477e3fd8f8212fcc3b2698619fa725184ef4f\", \"created_at\": \"2026-12-24T03:42:02.675Z\", \"doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"error_message\": \"\", \"file_size\": 80, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"sourdough.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:05.298Z\"}}\n{\"ready\": \"submarine.txt\", \"body\": {\"block_count\": 0, \"content_hash\": \"1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85\", \"created_at\": \"2026-12-24T03:42:02.730Z\", \"doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"error_message\": \"\", \"file_size\": 78, \"mime_type\": \"text/plain\", \"processed_at\": \"\", \"source_path\": \"submarine.txt\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:05.561Z\"}}\n{\"http_status\": 200, \"body\": {\"documents\": [{\"block_count\": 2, \"content_hash\": \"1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85\", \"created_at\": \"2026-12-24T03:42:02.730Z\", \"doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"file_size\": 78, \"mime_type\": \"text/plain\", \"source_path\": \"submarine.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:05.561Z\"}, {\"block_count\": 2, \"content_hash\": \"4875dfa59ce6c9748b203c87caf477e3fd8f8212fcc3b2698619fa725184ef4f\", \"created_at\": \"2026-12-24T03:42:02.675Z\", \"doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"file_size\": 80, \"mime_type\": \"text/plain\", \"source_path\": \"sourdough.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:05.298Z\"}, {\"block_count\": 2, \"content_hash\": \"8477378a282d19d269327e09e5586a393d694fc843f8965f85bcaddcdb13cfb3\", \"created_at\": \"2026-12-24T03:42:02.621Z\", \"doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"file_size\": 70, \"mime_type\": \"text/plain\", \"source_path\": \"snorkeling.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.964Z\"}, {\"block_count\": 2, \"content_hash\": \"eed0b277c444e5477877994b17f1f4e9865e319ddaadae7e6edfae3c1d792a2f\", \"created_at\": \"2026-12-24T03:42:02.561Z\", \"doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"file_size\": 69, \"mime_type\": \"text/plain\", \"source_path\": \"prism.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.728Z\"}, {\"block_count\": 2, \"content_hash\": \"949df4a251dec93ad18fe2cc870f459007dbe7e3a9c1d363fa01308597d6e963\", \"created_at\": \"2026-12-24T03:42:02.505Z\", \"doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"file_size\": 68, \"mime_type\": \"text/plain\", \"source_path\": \"piano.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.315Z\"}, {\"block_count\": 2, \"content_hash\": \"cb8d37cb46c5cdb7682f879daf457d4df727e560184116962ef33fd0e974163c\", \"created_at\": \"2026-12-24T03:42:02.453Z\", \"doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"file_size\": 71, \"mime_type\": \"text/plain\", \"source_path\": \"maple-syrup.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:04.128Z\"}, {\"block_count\": 2, \"content_hash\": \"afa469fc8da9a5852e95f1d95c4b3957d456cde7bbe292af87018ed4c6143f3e\", \"created_at\": \"2026-12-24T03:42:02.400Z\", \"doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"file_size\": 84, \"mime_type\": \"text/plain\", \"source_path\": \"honeybees.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:03.666Z\"}, {\"block_count\": 2, \"content_hash\": \"4af4f243a5d51172b763b641d5acf6f0fd55a565e0bc674fa0026d6c6d805690\", \"created_at\": \"2026-12-24T03:42:02.354Z\", \"doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"file_size\": 57, \"mime_type\": \"text/plain\", \"source_path\": \"ferry.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:03.584Z\"}, {\"block_count\": 2, \"content_hash\": \"75f7b66b8ca8ba65e5cdb2620fea7136ff0605fe26e97fef297ab174ddc0a545\", \"created_at\": \"2026-12-24T03:42:02.307Z\", \"doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"file_size\": 64, \"mime_type\": \"text/plain\", \"source_path\": \"electric-car.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:02.990Z\"}, {\"block_count\": 2, \"content_hash\": \"9d820fadb382df0052992a694aca9dd8023241679aafefa2432575830f275158\", \"created_at\": \"2026-12-24T03:42:02.247Z\", \"doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"file_size\": 68, \"mime_type\": \"text/plain\", \"source_path\": \"eclipse.txt\", \"source_ref\": \"\", \"source_type\": \"http_upload\", \"status\": \"ready\", \"updated_at\": \"2026-12-24T03:42:02.967Z\"}], \"total_count\": 10}}\n{\"listed\": \"submarine.txt\", \"block_count\": 2}\n{\"listed\": \"sourdough.txt\", \"block_count\": 2}\n{\"listed\": \"snorkeling.txt\", \"block_count\": 2}\n{\"listed\": \"prism.txt\", \"block_count\": 2}\n{\"listed\": \"piano.txt\", \"block_count\": 2}\n{\"listed\": \"maple-syrup.txt\", \"block_count\": 2}\n{\"listed\": \"honeybees.txt\", \"block_count\": 2}\n{\"listed\": \"ferry.txt\", \"block_count\": 2}\n{\"listed\": \"electric-car.txt\", \"block_count\": 2}\n{\"listed\": \"eclipse.txt\", \"block_count\": 2}\n{\"mode\": \"keyword\", \"query\": \"Which vehicle travels underwater?\"}\n{\"http_status\": 200, \"body\": {\"meta\": {\"coverage_ratio\": 1.0, \"deduplicated_chunks\": [], \"deduplicated_chunks_count\": 0, \"latency_ms\": 3, \"namespaces_failed\": [], \"namespaces_queried\": [\"semantic-storage-849c18b11de7\"], \"namespaces_succeeded\": [\"semantic-storage-849c18b11de7\"], \"warnings\": [{\"category\": \"permanent\", \"code\": \"CX_WARN_RERANK_DISABLED\", \"reason\": \"rerank_disabled\"}]}, \"results\": []}}\n{\"mode\": \"keyword\", \"count\": 0, \"namespaces_failed\": []}\n{\"mode\": \"keyword\", \"target_rank\": null}\n{\"mode\": \"control\", \"query\": \"ballast tanks\"}\n{\"http_status\": 200, \"body\": {\"meta\": {\"coverage_ratio\": 1.0, \"deduplicated_chunks\": [], \"deduplicated_chunks_count\": 0, \"latency_ms\": 4, \"namespaces_failed\": [], \"namespaces_queried\": [\"semantic-storage-849c18b11de7\"], \"namespaces_succeeded\": [\"semantic-storage-849c18b11de7\"], \"warnings\": [{\"category\": \"permanent\", \"code\": \"CX_WARN_RERANK_DISABLED\", \"reason\": \"rerank_disabled\"}]}, \"results\": [{\"child_id\": \"01MAK28HRC9ETXZ6SVR3KX09RA\", \"content\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\", \"content_hash\": \"sha256:980abfa2fd6b234cfbc0a9873b3c18c6\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"78\", \"filename\": \"submarine.txt\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"source_path\": \"submarine.txt\", \"upload_timestamp\": \"1798083725058\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28HRC9ETXZ6SVR3KX09R9\", \"rerank_score\": 0.01666666753590107, \"score\": 0.01666666753590107, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}]}}\n{\"mode\": \"control\", \"count\": 1, \"namespaces_failed\": []}\n{\"mode\": \"control\", \"rank\": 1, \"file\": \"submarine.txt\", \"score\": 0.01666666753590107, \"rerank_score\": 0.01666666753590107, \"preview\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\"}\n{\"mode\": \"control\", \"target_rank\": 1}\n{\"mode\": \"default\", \"query\": \"Which vehicle travels underwater?\"}\n{\"http_status\": 200, \"body\": {\"meta\": {\"coverage_ratio\": 1.0, \"deduplicated_chunks\": [], \"deduplicated_chunks_count\": 0, \"latency_ms\": 3921, \"namespaces_failed\": [], \"namespaces_queried\": [\"semantic-storage-849c18b11de7\"], \"namespaces_succeeded\": [\"semantic-storage-849c18b11de7\"], \"warnings\": []}, \"results\": [{\"child_id\": \"01MAK28HRC9ETXZ6SVR3KX09RA\", \"content\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\", \"content_hash\": \"sha256:980abfa2fd6b234cfbc0a9873b3c18c6\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"78\", \"filename\": \"submarine.txt\", \"hybrid_chunk_rerank_score\": \"0.104232\", \"hybrid_chunk_score\": \"0.073284\", \"hybrid_doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.016667\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.104232\", \"hybrid_source_score\": \"0.073284\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28FFAA155H5VPSVEWPH8Q\", \"source_path\": \"submarine.txt\", \"upload_timestamp\": \"1798083725058\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28HRC9ETXZ6SVR3KX09R9\", \"rerank_score\": 0.1042315736413002, \"score\": 0.01666666753590107, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28H4JFF5BATMPWSEVYN18\", \"content\": \"A snorkel lets swimmers breathe near the surface while watching fish.\", \"content_hash\": \"sha256:e068b9b475a1173f9960ddd9911a4750\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"70\", \"filename\": \"snorkeling.txt\", \"hybrid_chunk_rerank_score\": \"0.000558\", \"hybrid_chunk_score\": \"0.004843\", \"hybrid_doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.016393\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000558\", \"hybrid_source_score\": \"0.004843\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28FBXE6MA21TSE83R1AJ2\", \"source_path\": \"snorkeling.txt\", \"upload_timestamp\": \"1798083724421\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28H4JFF5BATMPWSEVYN17\", \"rerank_score\": 0.0005577968549914658, \"score\": 0.016393441706895828, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28FTFET8KNNJCYD6V7A4M\", \"content\": \"A ferry carries commuters across rivers on an open deck.\", \"content_hash\": \"sha256:862c195b939130a9c700c9e4a1a3d87b\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"57\", \"filename\": \"ferry.txt\", \"hybrid_chunk_rerank_score\": \"0.000020\", \"hybrid_chunk_score\": \"0.004636\", \"hybrid_doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.016129\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000020\", \"hybrid_source_score\": \"0.004636\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F3JXPRQPYR1ERKGB4SP\", \"source_path\": \"ferry.txt\", \"upload_timestamp\": \"1798083723074\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28FTFET8KNNJCYD6V7A4K\", \"rerank_score\": 1.9796878405031748e-05, \"score\": 0.016129031777381897, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28F43BZ0HKFZH55MKP81H\", \"content\": \"An electric car uses a rechargeable battery to power its motor.\", \"content_hash\": \"sha256:5de24313fc223a4366094c9421271160\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"64\", \"filename\": \"electric-car.txt\", \"hybrid_chunk_rerank_score\": \"0.000028\", \"hybrid_chunk_score\": \"0.004567\", \"hybrid_doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.015873\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000028\", \"hybrid_source_score\": \"0.004567\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F23F6YETGAGJZ0Q11Q0\", \"source_path\": \"electric-car.txt\", \"upload_timestamp\": \"1798083722363\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28F43BZ0HKFZH55MKP81G\", \"rerank_score\": 2.791129554680083e-05, \"score\": 0.01587301678955555, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28GYNND6HBQM6DJ2FVM8R\", \"content\": \"A glass prism bends sunlight and separates it into different colors.\", \"content_hash\": \"sha256:c346edc89dc10326b6e65ccd590d639b\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"69\", \"filename\": \"prism.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004417\", \"hybrid_doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.015625\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004417\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28FA1AB1Q7QQTQG2W53NJ\", \"source_path\": \"prism.txt\", \"upload_timestamp\": \"1798083724235\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28GYNND6HBQM6DJ2FVM8Q\", \"rerank_score\": 1.6154455806827173e-05, \"score\": 0.015625, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28F3D2W5T40MKVG9FZ90Z\", \"content\": \"A lunar eclipse occurs when Earth casts its shadow across the moon.\", \"content_hash\": \"sha256:321dd0434ef34e792016b88214fdafb2\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"68\", \"filename\": \"eclipse.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004349\", \"hybrid_doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.015385\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004349\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F07YBS7F7QW6MEAZTEY\", \"source_path\": \"eclipse.txt\", \"upload_timestamp\": \"1798083722336\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28F3D2W5T40MKVG9FZ90Y\", \"rerank_score\": 1.6315520042553544e-05, \"score\": 0.015384615398943424, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28FTXCMA5BBQ9P5ZRQ7S8\", \"content\": \"Honeybees communicate the direction of flowering plants by dancing inside the hive.\", \"content_hash\": \"sha256:664ece96a95eeee712019024be278ca0\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"84\", \"filename\": \"honeybees.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004283\", \"hybrid_doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.015152\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004283\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F50BBK5Q09C03KQMMYK\", \"source_path\": \"honeybees.txt\", \"upload_timestamp\": \"1798083723087\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28FTXCMA5BBQ9P5ZRQ7S7\", \"rerank_score\": 1.6256330127362162e-05, \"score\": 0.01515151560306549, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28GC7D8S572JEV1SNRCYG\", \"content\": \"Boiling maple sap removes excess moisture and concentrates its sugars.\", \"content_hash\": \"sha256:023ef87ca85a70920a3a14b5ff16cece\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"71\", \"filename\": \"maple-syrup.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004220\", \"hybrid_doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.014925\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004220\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F6MMWC5K2AYAXMG4E0W\", \"source_path\": \"maple-syrup.txt\", \"upload_timestamp\": \"1798083723646\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28GC7D8S572JEV1SNRCYF\", \"rerank_score\": 1.6341058653779328e-05, \"score\": 0.014925372786819935, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28GG8NP647BT0HFZPKH64\", \"content\": \"Felt hammers strike piano strings when a musician presses the keys.\", \"content_hash\": \"sha256:4fc520d78ad30aa7ba1ccab2af68dbba\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"68\", \"filename\": \"piano.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004158\", \"hybrid_doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.014706\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004158\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28F89FETQAC7V0AMDBCXF\", \"source_path\": \"piano.txt\", \"upload_timestamp\": \"1798083723770\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28GG8NP647BT0HFZPKH63\", \"rerank_score\": 1.6243748177657835e-05, \"score\": 0.014705882407724857, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}, {\"child_id\": \"01MAK28HGAKW4VVTXT9FCJYSTT\", \"content\": \"Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor.\", \"content_hash\": \"sha256:3132789b0d98d9c67707d9904cde8c4e\", \"evidence_kind\": \"chunk\", \"metadata\": {\"doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"doc_language\": \"\", \"doc_title\": \"\", \"file_size_bytes\": \"80\", \"filename\": \"sourdough.txt\", \"hybrid_chunk_rerank_score\": \"0.000016\", \"hybrid_chunk_score\": \"0.004098\", \"hybrid_doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"hybrid_has_chunk\": \"true\", \"hybrid_has_doc\": \"false\", \"hybrid_paths\": \"chunk\", \"hybrid_rrf_score\": \"0.014493\", \"hybrid_source_path\": \"chunk\", \"hybrid_source_rerank_score\": \"0.000016\", \"hybrid_source_score\": \"0.004098\", \"meta.parse_status\": \"ok\", \"mime_type\": \"text/plain\", \"page_count\": \"1\", \"parse_time_ms\": \"0\", \"source_doc_id\": \"01MAK28FDKR4R9J5H7HPHN6Z5P\", \"source_path\": \"sourdough.txt\", \"upload_timestamp\": \"1798083724801\", \"via_path\": \"chunk\"}, \"namespace\": \"semantic-storage-849c18b11de7\", \"parent_content\": \"\", \"parent_id\": \"01MAK28HGAKW4VVTXT9FCJYSTS\", \"rerank_score\": 1.629050530027598e-05, \"score\": 0.014492753893136978, \"score_signals\": {\"semantic_score\": 0.20000000298023224}}]}}\n{\"mode\": \"default\", \"count\": 10, \"namespaces_failed\": []}\n{\"mode\": \"default\", \"rank\": 1, \"file\": \"submarine.txt\", \"score\": 0.01666666753590107, \"rerank_score\": 0.1042315736413002, \"preview\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\"}\n{\"mode\": \"default\", \"rank\": 2, \"file\": \"snorkeling.txt\", \"score\": 0.016393441706895828, \"rerank_score\": 0.0005577968549914658, \"preview\": \"A snorkel lets swimmers breathe near the surface while watching fish.\"}\n{\"mode\": \"default\", \"rank\": 3, \"file\": \"ferry.txt\", \"score\": 0.016129031777381897, \"rerank_score\": 1.9796878405031748e-05, \"preview\": \"A ferry carries commuters across rivers on an open deck.\"}\n{\"mode\": \"default\", \"rank\": 4, \"file\": \"electric-car.txt\", \"score\": 0.01587301678955555, \"rerank_score\": 2.791129554680083e-05, \"preview\": \"An electric car uses a rechargeable battery to power its motor.\"}\n{\"mode\": \"default\", \"rank\": 5, \"file\": \"prism.txt\", \"score\": 0.015625, \"rerank_score\": 1.6154455806827173e-05, \"preview\": \"A glass prism bends sunlight and separates it into different colors.\"}\n{\"mode\": \"default\", \"rank\": 6, \"file\": \"eclipse.txt\", \"score\": 0.015384615398943424, \"rerank_score\": 1.6315520042553544e-05, \"preview\": \"A lunar eclipse occurs when Earth casts its shadow across the moon.\"}\n{\"mode\": \"default\", \"rank\": 7, \"file\": \"honeybees.txt\", \"score\": 0.01515151560306549, \"rerank_score\": 1.6256330127362162e-05, \"preview\": \"Honeybees communicate the direction of flowering plants by dancing inside the hive.\"}\n{\"mode\": \"default\", \"rank\": 8, \"file\": \"maple-syrup.txt\", \"score\": 0.014925372786819935, \"rerank_score\": 1.6341058653779328e-05, \"preview\": \"Boiling maple sap removes excess moisture and concentrates its sugars.\"}\n{\"mode\": \"default\", \"rank\": 9, \"file\": \"piano.txt\", \"score\": 0.014705882407724857, \"rerank_score\": 1.6243748177657835e-05, \"preview\": \"Felt hammers strike piano strings when a musician presses the keys.\"}\n{\"mode\": \"default\", \"rank\": 10, \"file\": \"sourdough.txt\", \"score\": 0.014492753893136978, \"rerank_score\": 1.629050530027598e-05, \"preview\": \"Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor.\"}\n{\"mode\": \"default\", \"target_rank\": 1}\n",
+      "stderr": ""
+    }
+  ],
+  "claims": [
+    {
+      "id": "c38",
+      "text": "Semantic storage keeps your source documents together with indexes that can find a passage by what it means as well as by the words it uses, and it returns each result with a route back to the document it came from.",
+      "kind": "site",
+      "sources": [
+        {
+          "url": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/",
+          "quote": "Semantic storage keeps the source documents and passages those results come from, combines several retrieval signals such as vector similarity and keyword matching, and returns each result with a route back to its source, so an application can check where it came from before using it."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it. In practice that means keeping source documents, stable identifiers, and retrieval indexes connected, so every result can be traced back to the passage it came from."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Implementations can combine documents, structured records, vector or keyword indexes, and graph relationships in different ways."
+        }
+      ]
+    },
+    {
+      "id": "c01",
+      "text": "The question shares no word with any of the stored documents.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"file\": \"submarine.txt\", \"text\": \"A submarine navigates beneath ocean waves using propellers and ballast tanks.\", \"shared_words\": []}"
+    },
+    {
+      "id": "c02",
+      "text": "The keyword query for the question returned no results.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"keyword\", \"count\": 0, \"namespaces_failed\": []}"
+    },
+    {
+      "id": "c03",
+      "text": "The default query ranked the expected document first.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"default\", \"target_rank\": 1}"
+    },
+    {
+      "id": "c04",
+      "text": "The readiness response reports a configured model for the embedding provider, with the CPU as its active execution provider.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"embedding_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true"
+    },
+    {
+      "id": "c05",
+      "text": "The question is 'Which vehicle travels underwater?' and the expected answer is submarine.txt.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"question\": \"Which vehicle travels underwater?\", \"expected_answer\": \"submarine.txt\"}"
+    },
+    {
+      "id": "c06",
+      "text": "The question and target are fixed in the script.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "QUESTION = \"Which vehicle travels underwater?\"\nTARGET = \"submarine.txt\""
+    },
+    {
+      "id": "c07",
+      "text": "The script reads the server address from CORTRIX_URL.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "base_url = os.environ[\"CORTRIX_URL\"].rstrip(\"/\")"
+    },
+    {
+      "id": "c08",
+      "text": "The script reads the documents from fixtures/documents/*.txt.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "documents = sorted(Path(\"fixtures/documents\").glob(\"*.txt\"))"
+    },
+    {
+      "id": "c09",
+      "text": "The script compares the lowercase words of the question with those of each filename and text without removing any words.",
+      "kind": "behavior",
+      "steps": [
+        "s01"
+      ],
+      "quote": "shared = words(QUESTION) & (words(path.name) | words(content))"
+    },
+    {
+      "id": "c10",
+      "text": "Every list of shared words is empty.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"file\": \"eclipse.txt\", \"text\": \"A lunar eclipse occurs when Earth casts its shadow across the moon.\", \"shared_words\": []}"
+    },
+    {
+      "id": "c11",
+      "text": "The script checks server health and stops if an LLM is enabled.",
+      "kind": "behavior",
+      "steps": [
+        "s01"
+      ],
+      "quote": "raise SystemExit(\"Run this example with the server LLM disabled.\")"
+    },
+    {
+      "id": "c12",
+      "text": "No LLM was enabled in this run.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"llm_enabled\": false"
+    },
+    {
+      "id": "c13",
+      "text": "The readiness response reports a configured model for the reranker provider, with the CPU as its active execution provider.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"reranker_execution_provider\": {\"active_ep\": \"cpu\", \"configured_ep\": \"cpu\", \"fallback\": false, \"model_configured\": true"
+    },
+    {
+      "id": "c14",
+      "text": "The build reports the version string 1.0.0-rc.2.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"version\": \"1.0.0-rc.2\""
+    },
+    {
+      "id": "c15",
+      "text": "The script creates a new namespace and uploads the files to it.",
+      "kind": "behavior",
+      "steps": [
+        "s01"
+      ],
+      "quote": "record_response(http.post(f\"{api}/namespaces\", json={\"name\": namespace}))"
+    },
+    {
+      "id": "c16",
+      "text": "An upload returns HTTP 201 with status pending.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"message\": \"Document uploaded successfully, processing queued\", \"source_path\": \"submarine.txt\", \"status\": \"pending\""
+    },
+    {
+      "id": "c17",
+      "text": "The script polls until status is ready, and stops if a status call fails, if the status is something other than ready, pending or processing, or after 120 status checks.",
+      "kind": "behavior",
+      "steps": [
+        "s01"
+      ],
+      "quote": "if status not in {\"pending\", \"processing\"}:"
+    },
+    {
+      "id": "c18",
+      "text": "The status call reports block_count 0 for a ready document.",
+      "kind": "error",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"ready\": \"submarine.txt\", \"body\": {\"block_count\": 0"
+    },
+    {
+      "id": "c19",
+      "text": "The document list reports 2 blocks for each of the ten documents.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"listed\": \"submarine.txt\", \"block_count\": 2}"
+    },
+    {
+      "id": "c21",
+      "text": "The keyword query disables vector retrieval and the reranker, enables BM25 and uses chunk granularity.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "\"search_config\": {\"enable_vector\": False, \"enable_bm25\": True},\n    \"rerank\": False,\n    \"granularity\": \"chunk\","
+    },
+    {
+      "id": "c22",
+      "text": "The keyword query is made with client.search and KEYWORD_SETTINGS.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "client.search(namespace, QUESTION, **KEYWORD_SETTINGS)"
+    },
+    {
+      "id": "c23",
+      "text": "The keyword result list is empty and no namespace failed.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"keyword\", \"count\": 0, \"namespaces_failed\": []}"
+    },
+    {
+      "id": "c24",
+      "text": "The only warning on the keyword query says reranking was disabled.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"warnings\": [{\"category\": \"permanent\", \"code\": \"CX_WARN_RERANK_DISABLED\", \"reason\": \"rerank_disabled\"}]"
+    },
+    {
+      "id": "c25",
+      "text": "The control query is 'ballast tanks' with the same keyword settings.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "show_results(\"control\", client.search(namespace, CONTROL, **KEYWORD_SETTINGS))"
+    },
+    {
+      "id": "c26",
+      "text": "The control query returned one result, the passage from submarine.txt.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"control\", \"count\": 1, \"namespaces_failed\": []}"
+    },
+    {
+      "id": "c27",
+      "text": "With the reranker off, rerank_score equals score in the control result.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"score\": 0.01666666753590107, \"rerank_score\": 0.01666666753590107"
+    },
+    {
+      "id": "c28",
+      "text": "The default query passes no search settings.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "show_results(\"default\", client.search(namespace, QUESTION))"
+    },
+    {
+      "id": "c29",
+      "text": "submarine.txt ranks first in the default query.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"default\", \"rank\": 1, \"file\": \"submarine.txt\""
+    },
+    {
+      "id": "c30",
+      "text": "The default query returned ten results, one passage from each of the ten documents, with an empty warning list.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"warnings\": []"
+    },
+    {
+      "id": "c31",
+      "text": "The first-ranked result's rerank_score is 0.1042315736413002, and the second result, the passage from snorkeling.txt, has 0.0005577968549914658.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"default\", \"rank\": 2, \"file\": \"snorkeling.txt\", \"score\": 0.016393441706895828, \"rerank_score\": 0.0005577968549914658"
+    },
+    {
+      "id": "c32",
+      "text": "Results are listed by descending score, and ferry.txt at rank 3 has a smaller rerank_score than electric-car.txt at rank 4.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"default\", \"rank\": 3, \"file\": \"ferry.txt\", \"score\": 0.016129031777381897, \"rerank_score\": 1.9796878405031748e-05, \"preview\": \"A ferry carries commuters across rivers on an open deck.\"}\n{\"mode\": \"default\", \"rank\": 4, \"file\": \"electric-car.txt\", \"score\": 0.01587301678955555, \"rerank_score\": 2.791129554680083e-05"
+    },
+    {
+      "id": "c34",
+      "text": "Keyword search returned nothing for the question, which shares no word with any document.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"keyword\", \"count\": 0, \"namespaces_failed\": []}"
+    },
+    {
+      "id": "c35",
+      "text": "Each default result carries a reranker score.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"hybrid_chunk_rerank_score\": \"0.104232\""
+    },
+    {
+      "id": "c36",
+      "text": "The target has the score 0.01666666753590107 in both the control and default queries.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "{\"mode\": \"default\", \"rank\": 1, \"file\": \"submarine.txt\", \"score\": 0.01666666753590107"
+    },
+    {
+      "id": "c37",
+      "text": "The script imports httpx and cortrix.",
+      "kind": "config",
+      "steps": [
+        "s01"
+      ],
+      "quote": "import httpx\nfrom cortrix import Cortrix"
+    },
+    {
+      "id": "c39",
+      "text": "The default response's metadata for the target result carries hybrid_rrf_score 0.016667, the score rounded; the control response has no such field.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"hybrid_rrf_score\": \"0.016667\""
+    }
+  ],
+  "public_refs": [
+    {
+      "url": "https://cortrix.ai/semantic-storage/",
+      "why": "Background definition of semantic storage."
+    },
+    {
+      "url": "https://cortrix.ai/blog/vector-is-not-semantic/",
+      "why": "Background on how vector retrieval fits into a wider search system."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/tree/6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+      "why": "Cortrix source at the commit used for the example."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/sdk/python/README.md",
+      "why": "Python SDK documentation at the same commit."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/issues/343",
+      "why": "The open issue for a status response showing zero blocks for a ready document. Read the actual block counts from the document list."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/spc/spc_pipeline.cpp",
+      "why": "Source for the storage diagram showing how passages and vectors are written."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/include/cortrix/store/per_unit_schema_ddl.h",
+      "why": "Source for the full-text index and its synchronization with stored blocks."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/store/cortrix_store_sqlite.cpp",
+      "why": "Source for English keyword matching with OR and no stopword removal."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/src/query/live_single_unit_executor.cpp",
+      "why": "Source for passage and document retrieval, route switches, rank fusion, and reranking."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/api/components/schemas.yaml",
+      "why": "Defaults for query settings and the conditional relevance check that can trim an ambiguous result list."
+    }
+  ],
+  "redaction": {
+    "rules_version": "1",
+    "replaced": {}
+  }
+}

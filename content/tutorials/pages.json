@@ -27,5 +27,21 @@
       "/docs/get-started/quickstart/"
     ],
     "evidence": "error-auth-invalid-api-key.evidence.json"
+  },
+  {
+    "slug": "concept-semantic-storage-example",
+    "title": "What is semantic storage? A runnable example with ten documents",
+    "description": "Run one question against ten short documents with keyword-only and default queries, and see what each returns from the same Cortrix namespace.",
+    "type": "concept",
+    "verifiedVersion": "main",
+    "verifiedCommit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "verifiedAt": "2026-12-24",
+    "publishedAt": "2026-12-24",
+    "related": [
+      "/semantic-storage/",
+      "/blog/vector-is-not-semantic/",
+      "/docs/get-started/quickstart/"
+    ],
+    "evidence": "concept-semantic-storage-example.evidence.json"
   }
 ]
