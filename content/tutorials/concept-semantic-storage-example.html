@@ -1,4 +1,6 @@
-<p data-claim="c01 c02 c03">How can you see the difference between a keyword query and a default query on your own machine? In the recorded run below, a question that shares no word with any stored document returned nothing by keyword, and the default query ranked the expected document first. For the idea of storing text by its meaning, see the page on <a href="https://cortrix.ai/semantic-storage/">semantic storage</a>, and read on here for a run you can repeat.</p>
+<p data-claim="c38 c07 c08">Semantic storage keeps your source documents together with indexes that can find a passage by what it means as well as by the words it uses, and it returns each result with a route back to the document it came from. The guide to <a href="https://cortrix.ai/semantic-storage/">semantic storage</a> covers the idea in full, and this page gives you a small run you can repeat against your own Cortrix server.</p>
+
+<p data-claim="c01 c02 c03">In the recorded run below, we stored ten short documents and asked a question that shares no word with any of them. The keyword query returned nothing, and the default query ranked the expected document first.</p>
 
 <h2>The documents and the question</h2>
 
@@ -35,7 +37,7 @@
 
 <p data-claim="c14">The <code>1.0.0-rc.2</code> in that response is the version string the build reports, as recorded.</p>
 
-<p data-claim="c15 c16 c17">Next the script creates a new namespace and uploads the ten files to it. Each upload returns a 201 response with the status <code>pending</code>, and the script polls the status endpoint until the <code>status</code> field reads <code>ready</code>, stopping if it sees anything other than <code>pending</code> or <code>processing</code> first. These are the upload response and the final status response for the target document.</p>
+<p data-claim="c15 c16 c17">Next the script creates a new namespace and uploads the ten files to it. Each upload returns a 201 response with the status <code>pending</code>, and the script polls the status endpoint until the <code>status</code> field reads <code>ready</code>. It stops if a status call fails, if the status is something other than <code>ready</code>, <code>pending</code> or <code>processing</code>, or if the document is still not ready after 120 checks. These are the upload response and the final status response for the target document.</p>
 
 <pre data-step="s02" data-part="out"><code>...
 {"http_status": 201, "body": {"content_hash": "1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85", "doc_id": "01MAK28FFAA155H5VPSVEWPH8Q", "message": "Document uploaded successfully, processing queued", "source_path": "submarine.txt", "status": "pending"}}
@@ -60,7 +62,7 @@
 
 <h2>Ask by keyword</h2>
 
-<p data-claim="c21 c22">The first query turns off vector retrieval and leaves BM25 on. It also turns off the reranker and sets <code>granularity</code> to <code>chunk</code>. The settings are in the script as <code>KEYWORD_SETTINGS</code>, and the call is <code>client.search(namespace, QUESTION, **KEYWORD_SETTINGS)</code>.</p>
+<p data-claim="c21 c22">The first query uses BM25 alone, with vector retrieval turned off. It also turns off the reranker and sets <code>granularity</code> to <code>chunk</code>. The settings are in the script as <code>KEYWORD_SETTINGS</code>, and the call is <code>client.search(namespace, QUESTION, **KEYWORD_SETTINGS)</code>.</p>
 
 <pre data-step="s02" data-part="out"><code>...
 {"mode": "keyword", "query": "Which vehicle travels underwater?"}
@@ -71,7 +73,7 @@
 
 <p data-claim="c23 c24 c21">The result list is empty, and no namespace failed. The one warning records that reranking was disabled, which matches the script, where the keyword settings set <code>rerank</code> to <code>False</code>.</p>
 
-<p data-claim="c25 c26">To check that keyword search can find a stored document here, the script also runs a control with the same settings and the query "ballast tanks", two words that appear in the target document. It returns only that document, so keyword search worked for this query on this namespace.</p>
+<p data-claim="c25 c26">To check that keyword search can find a stored document here, the script also runs a control with the same settings and the query "ballast tanks", two words that appear in the target document. It returns a single result, the passage from <code>submarine.txt</code>, so keyword search can find the target here when the words match.</p>
 
 <pre data-step="s02" data-part="out"><code>...
 {"mode": "control", "query": "ballast tanks"}
@@ -103,7 +105,7 @@
 {"mode": "default", "rank": 10, "file": "sourdough.txt", "score": 0.014492753893136978, "rerank_score": 1.629050530027598e-05, "preview": "Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor."}
 {"mode": "default", "target_rank": 1}</code></pre>
 
-<p data-claim="c29 c30 c31">The target document, <code>submarine.txt</code>, ranks first. The query returned all ten documents with an empty list of warnings. Because every document is in the list, the target's presence there says little by itself, and its position is what to look at. The target's <code>rerank_score</code> is 0.1042315736413002, while the document in second place has 0.0005577968549914658.</p>
+<p data-claim="c29 c30 c31">The target document, <code>submarine.txt</code>, ranks first. The query returned ten results, one passage from each of the ten documents, with an empty list of warnings. Because every document has a passage in the list, the target's presence there says little by itself, and its position is what to look at. The target's <code>rerank_score</code> is 0.1042315736413002, while the second result, the passage from <code>snorkeling.txt</code>, has 0.0005577968549914658.</p>
 
 <p data-claim="c32">In this list, <code>score</code> goes down from each rank to the next, but <code>rerank_score</code> doesn't fall in the same order, since <code>ferry.txt</code> at rank 3 has a smaller <code>rerank_score</code> than <code>electric-car.txt</code> at rank 4.</p>
 
@@ -111,7 +113,7 @@
 
 <p data-claim="c34 c29 c28 c35">The keyword query returned nothing for a question that shares no word with any stored document, while the default query found the expected document. The run doesn't show that the embedding model alone found it, because the call passes no search settings and the response carries a reranker score for each result.</p>
 
-<p data-claim="c25 c28 c36">The keyword control and the default query ran with different settings and different query strings, and the target has a <code>score</code> of 0.01666666753590107 in both. The run doesn't show what that number measures, so don't read the match as a comparison between the two queries.</p>
+<p data-claim="c25 c28 c36 c39">The keyword control and the default query ran with different settings and different query strings, and the target has a <code>score</code> of 0.01666666753590107 in both. The default response also carries that value, rounded to 0.016667, in the result's metadata as <code>hybrid_rrf_score</code>, and the control response has no such field. The run doesn't explain how either score is computed, so don't read the match as a comparison between the two queries.</p>
 
 <p data-claim="c26">One question over ten documents is an illustration and says nothing about accuracy in general. The "ballast tanks" control does show keyword search finding the target from two words in its text.</p>
 

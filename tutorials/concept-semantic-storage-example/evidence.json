@@ -136,6 +136,25 @@
   ],
   "claims": [
     {
+      "id": "c38",
+      "text": "Semantic storage keeps your source documents together with indexes that can find a passage by what it means as well as by the words it uses, and it returns each result with a route back to the document it came from.",
+      "kind": "site",
+      "sources": [
+        {
+          "url": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/",
+          "quote": "Semantic storage keeps the source documents and passages those results come from, combines several retrieval signals such as vector similarity and keyword matching, and returns each result with a route back to its source, so an application can check where it came from before using it."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it. In practice that means keeping source documents, stable identifiers, and retrieval indexes connected, so every result can be traced back to the passage it came from."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Implementations can combine documents, structured records, vector or keyword indexes, and graph relationships in different ways."
+        }
+      ]
+    },
+    {
       "id": "c01",
       "text": "The question shares no word with any of the stored documents.",
       "kind": "output",
@@ -281,7 +300,7 @@
     },
     {
       "id": "c17",
-      "text": "The script polls until status is ready and stops on any status other than pending or processing.",
+      "text": "The script polls until status is ready, and stops if a status call fails, if the status is something other than ready, pending or processing, or after 120 status checks.",
       "kind": "behavior",
       "steps": [
         "s01"
@@ -353,7 +372,7 @@
     },
     {
       "id": "c26",
-      "text": "The control query returned only submarine.txt.",
+      "text": "The control query returned one result, the passage from submarine.txt.",
       "kind": "output",
       "steps": [
         "s02"
@@ -389,7 +408,7 @@
     },
     {
       "id": "c30",
-      "text": "The default query returned ten documents with an empty warning list.",
+      "text": "The default query returned ten results, one passage from each of the ten documents, with an empty warning list.",
       "kind": "output",
       "steps": [
         "s02"
@@ -398,7 +417,7 @@
     },
     {
       "id": "c31",
-      "text": "The first-ranked rerank_score is 0.1042315736413002 and the second is 0.0005577968549914658.",
+      "text": "The first-ranked result's rerank_score is 0.1042315736413002, and the second result, the passage from snorkeling.txt, has 0.0005577968549914658.",
       "kind": "output",
       "steps": [
         "s02"
@@ -449,6 +468,15 @@
         "s01"
       ],
       "quote": "import httpx\nfrom cortrix import Cortrix"
+    },
+    {
+      "id": "c39",
+      "text": "The default response's metadata for the target result carries hybrid_rrf_score 0.016667, the score rounded; the control response has no such field.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "\"hybrid_rrf_score\": \"0.016667\""
     }
   ],
   "public_refs": [
