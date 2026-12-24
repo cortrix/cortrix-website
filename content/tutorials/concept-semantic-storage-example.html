@@ -1,0 +1,247 @@
+<p data-claim="c01 c02 c03">How can you see the difference between a keyword query and a default query on your own machine? In the recorded run below, a question that shares no word with any stored document returned nothing by keyword, and the default query ranked the expected document first. For the idea of storing text by its meaning, see the page on <a href="https://cortrix.ai/semantic-storage/">semantic storage</a>, and read on here for a run you can repeat.</p>
+
+<h2>The documents and the question</h2>
+
+<p data-claim="c05 c06">The question is "Which vehicle travels underwater?", and the script names <code>submarine.txt</code> as its expected answer. The script fixes both of them before it runs any query.</p>
+
+<p data-claim="c07 c08">The <a href="#run-it-yourself">full script</a> is at the end of the page. It reads the server address from <code>CORTRIX_URL</code> and the documents from <code>fixtures/documents/*.txt</code>, so to repeat the run you'd save each text shown below under its filename in that directory.</p>
+
+<pre><code>export CORTRIX_URL=http://127.0.0.1:8420</code></pre>
+
+<pre data-step="s02" data-part="cmd"><code>python3 fixtures/semantic-storage.py</code></pre>
+
+<p data-claim="c09 c10">Before it contacts the server, the script splits the question, each filename and each text into lowercase words and prints the words they have in common. It keeps small words such as "the" and "a" in that comparison, and every list of shared words comes out empty.</p>
+
+<pre data-step="s02" data-part="out"><code>{"question": "Which vehicle travels underwater?", "expected_answer": "submarine.txt"}
+{"file": "eclipse.txt", "text": "A lunar eclipse occurs when Earth casts its shadow across the moon.", "shared_words": []}
+{"file": "electric-car.txt", "text": "An electric car uses a rechargeable battery to power its motor.", "shared_words": []}
+{"file": "ferry.txt", "text": "A ferry carries commuters across rivers on an open deck.", "shared_words": []}
+{"file": "honeybees.txt", "text": "Honeybees communicate the direction of flowering plants by dancing inside the hive.", "shared_words": []}
+{"file": "maple-syrup.txt", "text": "Boiling maple sap removes excess moisture and concentrates its sugars.", "shared_words": []}
+{"file": "piano.txt", "text": "Felt hammers strike piano strings when a musician presses the keys.", "shared_words": []}
+{"file": "prism.txt", "text": "A glass prism bends sunlight and separates it into different colors.", "shared_words": []}
+{"file": "snorkeling.txt", "text": "A snorkel lets swimmers breathe near the surface while watching fish.", "shared_words": []}
+{"file": "sourdough.txt", "text": "Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor.", "shared_words": []}
+{"file": "submarine.txt", "text": "A submarine navigates beneath ocean waves using propellers and ballast tanks.", "shared_words": []}
+...</code></pre>
+
+<h2>Store them</h2>
+
+<p data-claim="c11 c12 c04 c13">The script then checks the server. In this run the health response shows that no large language model (LLM) is enabled, and the readiness response reports a configured model for both the embedding provider and the reranker provider, with the CPU as the active execution provider for each.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"http_status": 200, "body": {"components": {"config": "ok", "logging": "ok", "namespace_manager": "ok", "parser": "disabled"}, "llm_enabled": false, "llm_model": "", "llm_provider": "", "status": "healthy", "uptime_seconds": 35, "version": "1.0.0-rc.2"}}
+...</code></pre>
+
+<p data-claim="c14">The <code>1.0.0-rc.2</code> in that response is the version string the build reports, as recorded.</p>
+
+<p data-claim="c15 c16 c17">Next the script creates a new namespace and uploads the ten files to it. Each upload returns a 201 response with the status <code>pending</code>, and the script polls the status endpoint until the <code>status</code> field reads <code>ready</code>, stopping if it sees anything other than <code>pending</code> or <code>processing</code> first. These are the upload response and the final status response for the target document.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"http_status": 201, "body": {"content_hash": "1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85", "doc_id": "01MAK28FFAA155H5VPSVEWPH8Q", "message": "Document uploaded successfully, processing queued", "source_path": "submarine.txt", "status": "pending"}}
+...
+{"ready": "submarine.txt", "body": {"block_count": 0, "content_hash": "1e28364a6187a3b3ddf3ac5b1ce4d608426c77ba03032a93da3631645374fd85", "created_at": "2026-12-24T03:42:02.730Z", "doc_id": "01MAK28FFAA155H5VPSVEWPH8Q", "error_message": "", "file_size": 78, "mime_type": "text/plain", "processed_at": "", "source_path": "submarine.txt", "source_type": "http_upload", "status": "ready", "updated_at": "2026-12-24T03:42:05.561Z"}}
+...</code></pre>
+
+<p data-claim="c18 c19">The status call's <code>block_count</code> currently reads 0 for a ready document, which is an open problem tracked in <a href="https://github.com/cortrix/cortrix/issues/343">issue 343</a>. The document list call gives the real count, and here it reports 2 blocks for each of the ten documents.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"listed": "submarine.txt", "block_count": 2}
+{"listed": "sourdough.txt", "block_count": 2}
+{"listed": "snorkeling.txt", "block_count": 2}
+{"listed": "prism.txt", "block_count": 2}
+{"listed": "piano.txt", "block_count": 2}
+{"listed": "maple-syrup.txt", "block_count": 2}
+{"listed": "honeybees.txt", "block_count": 2}
+{"listed": "ferry.txt", "block_count": 2}
+{"listed": "electric-car.txt", "block_count": 2}
+{"listed": "eclipse.txt", "block_count": 2}
+...</code></pre>
+
+<h2>Ask by keyword</h2>
+
+<p data-claim="c21 c22">The first query turns off vector retrieval and leaves BM25 on. It also turns off the reranker and sets <code>granularity</code> to <code>chunk</code>. The settings are in the script as <code>KEYWORD_SETTINGS</code>, and the call is <code>client.search(namespace, QUESTION, **KEYWORD_SETTINGS)</code>.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"mode": "keyword", "query": "Which vehicle travels underwater?"}
+{"http_status": 200, "body": {"meta": {"coverage_ratio": 1.0, "deduplicated_chunks": [], "deduplicated_chunks_count": 0, "latency_ms": 3, "namespaces_failed": [], "namespaces_queried": ["semantic-storage-849c18b11de7"], "namespaces_succeeded": ["semantic-storage-849c18b11de7"], "warnings": [{"category": "permanent", "code": "CX_WARN_RERANK_DISABLED", "reason": "rerank_disabled"}]}, "results": []}}
+{"mode": "keyword", "count": 0, "namespaces_failed": []}
+{"mode": "keyword", "target_rank": null}
+...</code></pre>
+
+<p data-claim="c23 c24 c21">The result list is empty, and no namespace failed. The one warning records that reranking was disabled, which matches the script, where the keyword settings set <code>rerank</code> to <code>False</code>.</p>
+
+<p data-claim="c25 c26">To check that keyword search can find a stored document here, the script also runs a control with the same settings and the query "ballast tanks", two words that appear in the target document. It returns only that document, so keyword search worked for this query on this namespace.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"mode": "control", "query": "ballast tanks"}
+...
+{"mode": "control", "count": 1, "namespaces_failed": []}
+{"mode": "control", "rank": 1, "file": "submarine.txt", "score": 0.01666666753590107, "rerank_score": 0.01666666753590107, "preview": "A submarine navigates beneath ocean waves using propellers and ballast tanks."}
+{"mode": "control", "target_rank": 1}
+...</code></pre>
+
+<p data-claim="c27">The <code>rerank_score</code> field is present here even though the reranker was off, and it holds the same value as <code>score</code>.</p>
+
+<h2>Ask with the defaults</h2>
+
+<p data-claim="c28">The last query sends the same question to the same namespace as <code>client.search(namespace, QUESTION)</code>, with no search settings passed.</p>
+
+<pre data-step="s02" data-part="out"><code>...
+{"mode": "default", "query": "Which vehicle travels underwater?"}
+...
+{"mode": "default", "count": 10, "namespaces_failed": []}
+{"mode": "default", "rank": 1, "file": "submarine.txt", "score": 0.01666666753590107, "rerank_score": 0.1042315736413002, "preview": "A submarine navigates beneath ocean waves using propellers and ballast tanks."}
+{"mode": "default", "rank": 2, "file": "snorkeling.txt", "score": 0.016393441706895828, "rerank_score": 0.0005577968549914658, "preview": "A snorkel lets swimmers breathe near the surface while watching fish."}
+{"mode": "default", "rank": 3, "file": "ferry.txt", "score": 0.016129031777381897, "rerank_score": 1.9796878405031748e-05, "preview": "A ferry carries commuters across rivers on an open deck."}
+{"mode": "default", "rank": 4, "file": "electric-car.txt", "score": 0.01587301678955555, "rerank_score": 2.791129554680083e-05, "preview": "An electric car uses a rechargeable battery to power its motor."}
+{"mode": "default", "rank": 5, "file": "prism.txt", "score": 0.015625, "rerank_score": 1.6154455806827173e-05, "preview": "A glass prism bends sunlight and separates it into different colors."}
+{"mode": "default", "rank": 6, "file": "eclipse.txt", "score": 0.015384615398943424, "rerank_score": 1.6315520042553544e-05, "preview": "A lunar eclipse occurs when Earth casts its shadow across the moon."}
+{"mode": "default", "rank": 7, "file": "honeybees.txt", "score": 0.01515151560306549, "rerank_score": 1.6256330127362162e-05, "preview": "Honeybees communicate the direction of flowering plants by dancing inside the hive."}
+{"mode": "default", "rank": 8, "file": "maple-syrup.txt", "score": 0.014925372786819935, "rerank_score": 1.6341058653779328e-05, "preview": "Boiling maple sap removes excess moisture and concentrates its sugars."}
+{"mode": "default", "rank": 9, "file": "piano.txt", "score": 0.014705882407724857, "rerank_score": 1.6243748177657835e-05, "preview": "Felt hammers strike piano strings when a musician presses the keys."}
+{"mode": "default", "rank": 10, "file": "sourdough.txt", "score": 0.014492753893136978, "rerank_score": 1.629050530027598e-05, "preview": "Wild yeast ferments a flour starter and gives sourdough bread its tangy flavor."}
+{"mode": "default", "target_rank": 1}</code></pre>
+
+<p data-claim="c29 c30 c31">The target document, <code>submarine.txt</code>, ranks first. The query returned all ten documents with an empty list of warnings. Because every document is in the list, the target's presence there says little by itself, and its position is what to look at. The target's <code>rerank_score</code> is 0.1042315736413002, while the document in second place has 0.0005577968549914658.</p>
+
+<p data-claim="c32">In this list, <code>score</code> goes down from each rank to the next, but <code>rerank_score</code> doesn't fall in the same order, since <code>ferry.txt</code> at rank 3 has a smaller <code>rerank_score</code> than <code>electric-car.txt</code> at rank 4.</p>
+
+<h2>What the two lists tell you, and what they don't</h2>
+
+<p data-claim="c34 c29 c28 c35">The keyword query returned nothing for a question that shares no word with any stored document, while the default query found the expected document. The run doesn't show that the embedding model alone found it, because the call passes no search settings and the response carries a reranker score for each result.</p>
+
+<p data-claim="c25 c28 c36">The keyword control and the default query ran with different settings and different query strings, and the target has a <code>score</code> of 0.01666666753590107 in both. The run doesn't show what that number measures, so don't read the match as a comparison between the two queries.</p>
+
+<p data-claim="c26">One question over ten documents is an illustration and says nothing about accuracy in general. The "ballast tanks" control does show keyword search finding the target from two words in its text.</p>
+
+<h2 id="run-it-yourself">Run it yourself</h2>
+
+<p data-claim="c37 c07 c08 c11">This is the whole script behind the output above. It imports the <code>cortrix</code> and <code>httpx</code> Python packages, reads the server address from <code>CORTRIX_URL</code> and the text files from <code>fixtures/documents</code>, and stops if the server reports that an LLM is enabled.</p>
+
+<pre data-step="s01" data-part="cmd"><code>cat fixtures/semantic-storage.py</code></pre>
+
+<pre data-step="s01" data-part="out"><code>import json
+import os
+import re
+from pathlib import Path
+from time import sleep
+from uuid import uuid4
+
+import httpx
+from cortrix import Cortrix
+
+QUESTION = "Which vehicle travels underwater?"
+TARGET = "submarine.txt"
+CONTROL = "ballast tanks"
+KEYWORD_SETTINGS = {
+    "search_config": {"enable_vector": False, "enable_bm25": True},
+    "rerank": False,
+    "granularity": "chunk",
+    "top_k": 10,
+}
+
+
+def emit(**fields):
+    print(json.dumps(fields), flush=True)
+
+
+def words(text):
+    return set(re.findall(r"[^\W_]+", text.lower()))
+
+
+def show_fixtures():
+    documents = sorted(Path("fixtures/documents").glob("*.txt"))
+    emit(question=QUESTION, expected_answer=TARGET)
+    for path in documents:
+        content = path.read_text(encoding="utf-8").strip()
+        shared = words(QUESTION) &amp; (words(path.name) | words(content))
+        emit(file=path.name, text=content, shared_words=sorted(shared))
+    return documents
+
+
+def record_response(response):
+    response.read()
+    emit(http_status=response.status_code, body=response.json())
+    response.raise_for_status()
+    return response.json()
+
+
+def record_query(response):
+    if response.request.url.path == "/api/v1/query":
+        record_response(response)
+
+
+def wait_until_ready(http, documents_url, filename, doc_id):
+    for attempt in range(120):
+        response = http.get(f"{documents_url}/{doc_id}/status")
+        response.raise_for_status()
+        status = response.json()["status"]
+        if status == "ready":
+            emit(ready=filename, body=response.json())
+            return
+        if status not in {"pending", "processing"}:
+            record_response(response)
+            raise SystemExit(f"{filename}: {status}")
+        if attempt &lt; 119:
+            sleep(1)
+    raise SystemExit(f"{filename}: still {status} after 120 status checks")
+
+
+def show_results(mode, result):
+    emit(mode=mode, count=len(result.results), namespaces_failed=result.meta.namespaces_failed or [])
+    target_rank = None
+    for rank, item in enumerate(result.results, start=1):
+        filename = (item.metadata or {}).get("source_path")
+        if filename == TARGET and target_rank is None:
+            target_rank = rank
+        emit(
+            mode=mode, rank=rank, file=filename, score=item.score,
+            rerank_score=item.rerank_score, preview=(item.content or "")[:100],
+        )
+    emit(mode=mode, target_rank=target_rank)
+
+
+def main():
+    documents = show_fixtures()
+    base_url = os.environ["CORTRIX_URL"].rstrip("/")
+    api = f"{base_url}/api/v1"
+    namespace = f"semantic-storage-{uuid4().hex[:12]}"
+    documents_url = f"{api}/namespaces/{namespace}/documents"
+
+    with httpx.Client(timeout=30, event_hooks={"response": [record_query]}) as http:
+        health = record_response(http.get(f"{api}/health"))
+        if health["llm_enabled"]:
+            raise SystemExit("Run this example with the server LLM disabled.")
+        record_response(http.get(f"{api}/system/health/ready"))
+        record_response(http.post(f"{api}/namespaces", json={"name": namespace}))
+
+        uploads = {}
+        for path in documents:
+            with path.open("rb") as file:
+                response = http.post(documents_url, files={"file": (path.name, file, "text/plain")})
+            body = record_response(response)
+            uploads[path.name] = body["doc_id"]
+
+        for filename, doc_id in uploads.items():
+            wait_until_ready(http, documents_url, filename, doc_id)
+
+        listed = record_response(http.get(documents_url))
+        for document in listed["documents"]:
+            emit(listed=document["source_path"], block_count=document["block_count"])
+
+        with Cortrix(base_url=base_url, http_client=http, max_retries=0) as client:
+            emit(mode="keyword", query=QUESTION)
+            show_results("keyword", client.search(namespace, QUESTION, **KEYWORD_SETTINGS))
+
+            emit(mode="control", query=CONTROL)
+            show_results("control", client.search(namespace, CONTROL, **KEYWORD_SETTINGS))
+
+            emit(mode="default", query=QUESTION)
+            show_results("default", client.search(namespace, QUESTION))
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+<p>For more, see the <a href="https://github.com/cortrix/cortrix/tree/6c6e39b10cc3657bfb478bf4e93d1689febe00f6">Cortrix repository</a>, the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/sdk/python/README.md">Python SDK README</a>, the page on <a href="https://cortrix.ai/semantic-storage/">semantic storage</a>, and a related <a href="https://cortrix.ai/blog/vector-is-not-semantic/">blog article</a>.</p>
