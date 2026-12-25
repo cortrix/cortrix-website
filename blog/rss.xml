@@ -5,7 +5,7 @@
     <link>https://cortrix.ai/blog/</link>
     <description>Cortrix product updates and practical readings on semantic systems, retrieval, and agent memory.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://cortrix.ai/blog/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Cortrix RC2: 24.4% higher FiQA recall, with Apache 2.0</title>
@@ -15,6 +15,15 @@
       <dc:creator>Scott</dc:creator>
       <category>Product updates</category>
       <pubDate>Mon, 07 Sep 2026 04:30:15 GMT</pubDate>
+    </item>
+    <item>
+      <title>Benchmark | Four Months Later, Cortrix Ranks More Accurately</title>
+      <link>https://cortrix.ai/blog/four-months-later-benchmark/</link>
+      <guid isPermaLink="true">https://cortrix.ai/blog/four-months-later-benchmark/</guid>
+      <description>We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.</description>
+      <dc:creator>Scott</dc:creator>
+      <category>Inside Cortrix</category>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>New page: semantic storage vs. vector database</title>

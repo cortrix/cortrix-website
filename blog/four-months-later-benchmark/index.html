@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- generated:blog-page -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benchmark | Four Months Later, Cortrix Ranks More Accurately — Cortrix Blog</title>
+  <meta name="description" content="We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.">
+  <meta name="author" content="Scott">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://cortrix.ai/blog/four-months-later-benchmark/">
+  <link rel="alternate" type="application/rss+xml" title="Cortrix Blog RSS" href="https://cortrix.ai/blog/rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Benchmark | Four Months Later, Cortrix Ranks More Accurately — Cortrix Blog">
+  <meta property="og:description" content="We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.">
+  <meta property="og:url" content="https://cortrix.ai/blog/four-months-later-benchmark/">
+  <meta property="og:site_name" content="Cortrix">
+  <meta property="og:image" content="https://cortrix.ai/assets/blog/four-months-later-benchmark/cover-en.png">
+  <meta property="og:image:alt" content="Article cover: Benchmark, Four months later, Cortrix ranks more accurately, with SciFact nDCG@10 up 15.4% and NFCorpus up 9.9%">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Benchmark | Four Months Later, Cortrix Ranks More Accurately — Cortrix Blog">
+  <meta name="twitter:description" content="We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.">
+  <meta name="twitter:image" content="https://cortrix.ai/assets/blog/four-months-later-benchmark/cover-en.png">
+  <meta name="twitter:image:alt" content="Article cover: Benchmark, Four months later, Cortrix ranks more accurately, with SciFact nDCG@10 up 15.4% and NFCorpus up 9.9%">
+  <meta property="article:published_time" content="2026-12-25">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://cortrix.ai/blog/four-months-later-benchmark/#article",
+      "headline": "Benchmark | Four Months Later, Cortrix Ranks More Accurately",
+      "description": "We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.",
+      "url": "https://cortrix.ai/blog/four-months-later-benchmark/",
+      "mainEntityOfPage": "https://cortrix.ai/blog/four-months-later-benchmark/",
+      "author": {
+        "@type": "Person",
+        "name": "Scott"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Cortrix",
+        "url": "https://cortrix.ai"
+      },
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "Cortrix Blog",
+        "url": "https://cortrix.ai/blog/"
+      },
+      "citation": {
+        "@type": "CreativeWork",
+        "name": "December rerun results bundle",
+        "url": "https://github.com/cortrix/cortrix-benchmarks/tree/7da136ae5f8e10b663406d6b6d4b7a052808de3b/results/published/beir-two-corpus-cpu-2026-12-v1"
+      },
+      "inLanguage": "en",
+      "image": [
+        "https://cortrix.ai/assets/blog/four-months-later-benchmark/cover-en.png"
+      ],
+      "datePublished": "2026-12-25"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://cortrix.ai/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://cortrix.ai/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Benchmark | Four Months Later, Cortrix Ranks More Accurately",
+          "item": "https://cortrix.ai/blog/four-months-later-benchmark/"
+        }
+      ]
+    }
+  ]
+}</script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/blog/blog.css">
+  <link rel="stylesheet" href="/assets/blog/image-dialog.css">
+</head>
+<body class="blog-page article-page">
+  <a class="blog-skip-link" href="#main-content">Skip to content</a>
+  <!-- include:site-header:start -->
+<nav class="nav" id="nav" aria-label="Primary navigation">
+  <div class="nav-inner container">
+    <a href="/" class="nav-logo" aria-label="Cortrix home">
+      <img src="/assets/favicon.svg" alt="" class="nav-logo-icon">
+      <span class="logo-text">Cortrix</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/semantic-storage/">Semantic Storage</a></li>
+      <li><a href="/#architecture">Architecture</a></li>
+      <li><a href="/#quickstart">Quick Start</a></li>
+      <li><a href="/for-builders/">For Builders</a></li>
+      <li><a href="/benchmark/">Benchmark</a></li>
+      <li><a href="/blog/">Blog</a></li>
+      <li><a href="/tutorials/">Tutorials</a></li>
+      <li><a href="/docs/">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a
+        href="https://github.com/cortrix/cortrix"
+        class="btn btn-primary social-link github-repo-stats"
+        target="_blank"
+        rel="noopener"
+        data-github-repo-stats
+        data-github-api="https://api.github.com/repos/cortrix/cortrix"
+        data-github-stars-fallback="/github-stars.json"
+        aria-label="Cortrix on GitHub"
+      >
+        <span>GitHub</span>
+        <span class="github-repo-stat" aria-hidden="true">
+          <span class="github-repo-stat-icon">★</span>
+          <span id="github-star-count"></span>
+        </span>
+      </a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<!-- include:site-header:end -->
+  <main id="main-content">
+    <div class="article-shell container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">Inside Cortrix</li></ol></nav>
+      <header class="article-header">
+        <p class="blog-kicker">Inside Cortrix</p>
+        <h1>Benchmark | Four Months Later, Cortrix Ranks More Accurately</h1>
+        <p class="article-deck">We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.</p>
+        <div class="article-byline"><span>By Scott</span><span>8 min read</span></div>
+      </header>
+      <div class="article-paper-card"><div><p class="blog-kicker">Public evidence</p><h2>December rerun results bundle</h2><p>The scorecards for both test sets, the fingerprints of the question lists and the steps to rerun everything.</p></div><a href="https://github.com/cortrix/cortrix-benchmarks/tree/7da136ae5f8e10b663406d6b6d4b7a052808de3b/results/published/beir-two-corpus-cpu-2026-12-v1" target="_blank" rel="noopener noreferrer">Open source <span aria-hidden="true">↗</span></a></div>
+      <div class="article-layout">
+        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#what-scifact-and-nfcorpus-measure">What SciFact and NFCorpus measure</a></li><li><a href="#the-ndcg-10-ranking-score-rose-sharply">The nDCG@10 ranking score rose sharply</a></li><li><a href="#how-cortrix-retrieval-evolved-over-these-four-months">How Cortrix retrieval evolved over these four months</a></li><li><a href="#how-to-use-these-improvements">How to use these improvements</a></li><li><a href="#appendix-a-results">Appendix A. Results</a></li><li><a href="#appendix-b-test-conditions">Appendix B. Test conditions</a></li><li><a href="#appendix-c-terms">Appendix C. Terms</a></li><li><a href="#references">References</a></li></ol></details></div></aside>
+        <article class="article-body"><p>In August, a friend of ours was building a literature assistant for a nutrition research team. Every day the team does two things: it checks whether the evidence supports a scientific claim in a paper, and it answers questions like "is this diet linked to that disease?" The team doesn't want its documents going to an outside large language model, so when he picked a data layer, his first requirement was a setup that works without one. Cortrix had published a set of retrieval results like that in August, and he became one of our earlier users.</p>
+<div class="guide-video">
+<div class="intro-video" data-intro-video data-video-id="9b1bMwdK-4U" data-video-title="Benchmark | Four Months Later, Cortrix Ranks More Accurately">
+<div class="intro-video-frame">
+<button class="intro-video-facade" type="button" aria-label="Play video (loads YouTube)">
+<img src="/assets/blog/four-months-later-benchmark/video-cover-en.jpg" width="1280" height="720" alt="Video cover: Four months later, Cortrix ranks more accurately. SciFact ranking score up 15.4%, from 0.6184 to 0.7134, and NFCorpus up 9.9%, with the same questions and no LLM." loading="lazy">
+<span class="intro-video-pill" aria-hidden="true"><span class="intro-video-icon"></span><span class="intro-video-label">Watch</span></span>
+</button>
+</div>
+<p class="intro-video-caption"><small>The video loads from YouTube only after you click play. <a href="https://youtu.be/9b1bMwdK-4U" target="_blank" rel="noopener">Watch on YouTube</a></small></p>
+</div>
+</div>
+<p>Four months have gone by, and a few hundred more commits have landed on the Cortrix main branch. He wanted to know what's different about Cortrix today compared with the version he started on.</p>
+<p>We wanted to know too, so we ran the August test again: the same questions, the same query settings, this time on the commit at the head of main on December 22. Both test sets scored higher than in August. On SciFact, a test built on scientific claims, the nDCG@10 score went from 0.6184 to 0.7134, up 15.4%. On NFCorpus, which asks nutrition and medical questions, it went from 0.3121 to 0.3431, up 9.9%.</p>
+<figure><a href="/assets/blog/four-months-later-benchmark/fig1-rerun-en.png" aria-label="Open image at full size"><img src="/assets/blog/four-months-later-benchmark/fig1-rerun-en.png" width="960" height="1280" alt="Figure 1. The December rerun against the published August results, with the same questions and the same query settings. Full numbers are in Appendix A." loading="lazy"></a><figcaption>Figure 1. The December rerun against the published August results, with the same questions and the same query settings. Full numbers are in Appendix A.</figcaption></figure>
+<h2 id="what-scifact-and-nfcorpus-measure">What SciFact and NFCorpus measure</h2>
+<p>Both test sets come from a group of public retrieval benchmarks that researchers commonly use. The first one is SciFact. It has 300 scientific claims, and for each claim the job is to find the papers, out of 5,183 abstracts, that support or contradict it. The second is NFCorpus, with 323 nutrition and medical questions to answer from 3,633 articles. The dataset fixes the right answers for every question ahead of time, and the test just compares what Semantic Storage returns against that list.</p>
+<p>When an article goes in, Semantic Storage turns each passage into a list of numbers that captures its meaning, and it also records the words in it. When a question comes in, it searches by meaning, searches by keyword, and merges what both searches found, keeping up to 50 passages. A ranking model then reads the question together with each passage, judges how relevant that passage really is, and reorders the list. After that, each article counts only through its highest ranked passage, and the top ten articles are kept. No large language model is involved anywhere in this, neither when articles are stored nor when questions are answered.</p>
+<figure><a href="/assets/blog/four-months-later-benchmark/fig2-pipeline-en.png" aria-label="Open image at full size"><img src="/assets/blog/four-months-later-benchmark/fig2-pipeline-en.png" width="960" height="1280" alt="Figure 2. The steps a test question goes through, from the question to the score, with no large language model anywhere." loading="lazy"></a><figcaption>Figure 2. The steps a test question goes through, from the question to the score, with no large language model anywhere.</figcaption></figure>
+<p>Scoring looks at two things. The first is nDCG@10, which we call the ranking score here. It checks how many of the top ten articles are right and how high they sit: the nearer the top, the higher the score, with a maximum of 1. The second is Recall@10, or recall: of all the articles that should have been found, the fraction that made it into the top ten.</p>
+<p>The December run used the same questions and the same query settings as August: up to 50 candidate passages, the ranking model turned on, and no query rewriting. All 623 questions were answered, with no errors and no retries. (To make sure the questions matched exactly, we computed a fingerprint of the question list for each of the August and December runs; the query settings are listed item by item in Appendix B. For the details, see github.com/cortrix/cortrix and github.com/cortrix/cortrix-benchmarks.)</p>
+<h2 id="the-ndcg-10-ranking-score-rose-sharply">The nDCG@10 ranking score rose sharply</h2>
+<p>Recall went up on both sets too, by a relative 3.9% on SciFact and 6.9% on NFCorpus. On SciFact, though, the ranking score rose 15.4%, about four times as much as recall, so most of the gain came from position: the passages that answer the question now sit nearer the top.</p>
+<figure><a href="/assets/blog/four-months-later-benchmark/fig3-position-en.png" aria-label="Open image at full size"><img src="/assets/blog/four-months-later-benchmark/fig3-position-en.png" width="960" height="1280" alt="Figure 3. The top half shows the relative gain on each metric. The bottom half shows why the ranking score rises: when the correct documents move up, the score goes up." loading="lazy"></a><figcaption>Figure 3. The top half shows the relative gain on each metric. The bottom half shows why the ranking score rises: when the correct documents move up, the score goes up.</figcaption></figure>
+<p>For our friend, this matters more than the overall score. A researcher checking a claim usually looks at the first few results. If the right paper moves from sixth or seventh place to first or second, he doesn't have to scroll, and he's less likely to be pulled off course by the abstracts above it that look relevant but aren't.</p>
+<h2 id="how-cortrix-retrieval-evolved-over-these-four-months">How Cortrix retrieval evolved over these four months</h2>
+<p>The August test ran on the commit from August 28, and this one ran on the commit from December 22. In between, 445 commits were merged. Two key changes among them landed directly on the retrieval path this test uses.</p>
+<p>The first one is in how results are merged [6]. For each question, Semantic Storage searches twice, once at the passage level and once at the whole article level, and then merges the two lists into one ranking by article. Before October 21, every additional passage of the same article that turned up in the results added to that article's score. A long article cut into many passages could therefore end up on top, even when the ranking model thought the most relevant passage belonged to a different article. Since then, each article gets one score per level, based on its single best passage.</p>
+<p>The second is in what the models see before they read the text [7]. An embedding model or a ranking model first splits a passage into small pieces it knows, and before that split it cleans up the text with rules that ship with the model, such as unifying full-width and half-width characters and handling line breaks and tabs. Since December 10, Cortrix applies those cleanup rules before splitting, the same way the model's own tokenizer does. On a comparison set of 4,766 strings, the number of strings that tokenized differently from the reference implementation dropped from 2,085 to 3. This change applies to the vectors computed when articles are stored, to the vectors computed for queries, and to the ranking model.</p>
+<figure><a href="/assets/blog/four-months-later-benchmark/fig4-conditions-en.png" aria-label="Open image at full size"><img src="/assets/blog/four-months-later-benchmark/fig4-conditions-en.png" width="960" height="790" alt="Figure 4. The two key changes on the retrieval path between August and December, and the conditions both runs kept the same." loading="lazy"></a><figcaption>Figure 4. The two key changes on the retrieval path between August and December, and the conditions both runs kept the same.</figcaption></figure>
+<p>We also checked how much re-ingesting the same material can move the numbers on its own. The August bundle measured that: storing the same documents twice changed the ranking score by only 0.001 to 0.003. This time the gains were 0.095 and 0.031, well beyond that range. The two runs differed in model precision and in a few runtime conditions; the full test conditions are in Appendix B.</p>
+<h2 id="how-to-use-these-improvements">How to use these improvements</h2>
+<p>For our friend's team, SciFact and NFCorpus line up with the two things they do every day: checking scientific claims and answering nutrition and medical questions. The version tested is the December 22 commit on main. To use these improvements today, you can build the server from main by following the steps in the results bundle [2]. This is a commit on main, not a release.</p>
+<p>Public test sets show what Semantic Storage can do on this kind of material. For your own papers and your own questions, the most reliable approach is to take a batch of real questions and run the same steps yourself. The results bundle for this rerun is already in the cortrix-benchmarks repository [2], next to the August bundle. It has the scorecards for both test sets, the fingerprints of the question lists and the steps to rerun everything. The scoring uses the scripts published in the repository, so anyone can run them.</p>
+<p>Cortrix is the open source Semantic Storage we build. The code, the docs and the test scripts used here are all on GitHub. If you run it on your own data, we'd like to hear how it goes on GitHub.</p>
+<hr>
+<h2 id="appendix-a-results">Appendix A. Results</h2>
+<p>Same questions and same query settings, with no large language model. The August numbers come from the published results bundle [1], and the December numbers come from the rerun bundle [2].</p>
+<table tabindex="0" aria-label="Table"><thead><tr><th scope="col">Test set</th><th scope="col">Metric</th><th scope="col">August 2026</th><th scope="col">December 2026</th><th scope="col">Difference</th><th scope="col">Relative gain</th></tr></thead><tbody>
+<tr><th scope="row">SciFact (5,183 documents, 300 questions)</th><td>nDCG@10</td><td>0.6184</td><td>0.7134</td><td>+0.0950</td><td>+15.4%</td></tr>
+<tr><th scope="row">SciFact</th><td>Recall@10</td><td>0.8111</td><td>0.8428</td><td>+0.0317</td><td>+3.9%</td></tr>
+<tr><th scope="row">NFCorpus (3,633 documents, 323 questions)</th><td>nDCG@10</td><td>0.3121</td><td>0.3431</td><td>+0.0310</td><td>+9.9%</td></tr>
+<tr><th scope="row">NFCorpus</th><td>Recall@10</td><td>0.1569</td><td>0.1678</td><td>+0.0109</td><td>+6.9%</td></tr>
+</tbody></table>
+<h2 id="appendix-b-test-conditions">Appendix B. Test conditions</h2>
+<table tabindex="0" aria-label="Table"><thead><tr><th scope="col"></th><th scope="col">August 2026</th><th scope="col">December 2026</th></tr></thead><tbody>
+<tr><th scope="row">Cortrix commit</th><td><code>79a4eb17c62521338d1ac47a9749e6230e87e69b</code> (2026-08-28) [3]</td><td><code>e4c5c6acaeea448e742f54f0be5d165637326699</code> (2026-12-22, <code>main</code>) [4]</td></tr>
+<tr><th scope="row">Embedding and ranking models</th><td>bge-m3, bge-reranker-v2-m3, ONNX fp32</td><td>Same models, ONNX int8</td></tr>
+<tr><th scope="row">Query settings</th><td>Profile <code>bge_m3_rerank_baseline_v2</code>: up to 50 candidate passages, deduplicated by document after reranking, scored on the top 10 documents, <code>rerank</code> true, <code>rag_fusion</code> false, <code>route</code> complex</td><td>Same parameters sent</td></tr>
+<tr><th scope="row">Concurrency</th><td>One query at a time</td><td>Four queries at a time</td></tr>
+<tr><th scope="row">Hardware</th><td>2 Intel Xeon Silver 4110 CPUs, 187 GB of memory, CPU only</td><td>Same CPU model and memory, CPU only; container limited to 16 cores and 16 GB</td></tr>
+<tr><th scope="row">How it was run</th><td>Server built from commit 79a4eb1</td><td>Server built from <code>main</code> at e4c5c6a, installed in the v1.0.0-rc.2 container image</td></tr>
+<tr><th scope="row">Questions</th><td>SciFact 300, NFCorpus 323, every annotated test question</td><td>Same; the SHA256 of the question list matches the August bundle</td></tr>
+<tr><th scope="row">Large language model</th><td>None</td><td>None</td></tr>
+</tbody></table>
+<ul>
+<li>All 623 questions succeeded, with no retries. Scoring used <code>metrics.py</code> from the public test scripts, and a separate, independently written implementation gave the same values.</li>
+<li>Ingesting the same material twice changes nDCG@10 by only 0.001 to 0.003 (see the notes in the August bundle), far less than the gain in this run.</li>
+</ul>
+<h2 id="appendix-c-terms">Appendix C. Terms</h2>
+<ul>
+<li>BEIR: Benchmarking Information Retrieval, a group of public retrieval test sets. SciFact and NFCorpus are two of them [5].</li>
+<li>nDCG@10: Normalized Discounted Cumulative Gain at 10, called the "ranking score" in the text. It looks at where the relevant documents fall among the top ten results. The higher they sit, the higher the score, with a maximum of 1.</li>
+<li>Recall@10: called "recall" in the text. The fraction of all relevant documents that made it into the top ten.</li>
+<li>Ranking model: a cross-encoder reranker. It reads the question and a candidate passage together and gives the pair a relevance score. This run used bge-reranker-v2-m3.</li>
+<li>8-bit build: the int8 quantized ONNX model. Full precision is fp32.</li>
+</ul>
+<h2 id="references">References</h2>
+<ol>
+<li>August published results bundle beir-four-corpus-cpu-2026-08-v1: <a href="https://github.com/cortrix/cortrix-benchmarks/tree/4b94390c1d5f7be95065e7483362ec7f93774ed7/results/published/beir-four-corpus-cpu-2026-08-v1">https://github.com/cortrix/cortrix-benchmarks/tree/4b94390c1d5f7be95065e7483362ec7f93774ed7/results/published/beir-four-corpus-cpu-2026-08-v1</a></li>
+<li>December rerun results bundle beir-two-corpus-cpu-2026-12-v1: <a href="https://github.com/cortrix/cortrix-benchmarks/tree/7da136ae5f8e10b663406d6b6d4b7a052808de3b/results/published/beir-two-corpus-cpu-2026-12-v1">https://github.com/cortrix/cortrix-benchmarks/tree/7da136ae5f8e10b663406d6b6d4b7a052808de3b/results/published/beir-two-corpus-cpu-2026-12-v1</a></li>
+<li>Cortrix commit 79a4eb1: <a href="https://github.com/cortrix/cortrix/commit/79a4eb17c62521338d1ac47a9749e6230e87e69b">https://github.com/cortrix/cortrix/commit/79a4eb17c62521338d1ac47a9749e6230e87e69b</a></li>
+<li>Cortrix commit e4c5c6a: <a href="https://github.com/cortrix/cortrix/commit/e4c5c6acaeea448e742f54f0be5d165637326699">https://github.com/cortrix/cortrix/commit/e4c5c6acaeea448e742f54f0be5d165637326699</a></li>
+<li>Thakur et al., BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models, 2021: <a href="https://arxiv.org/abs/2104.08663">https://arxiv.org/abs/2104.08663</a></li>
+<li>Cortrix PR #219, rank merged results by each document's best passage: <a href="https://github.com/cortrix/cortrix/pull/219">https://github.com/cortrix/cortrix/pull/219</a></li>
+<li>Cortrix PR #316, apply the tokenizer's normalization rules before encoding: <a href="https://github.com/cortrix/cortrix/pull/316">https://github.com/cortrix/cortrix/pull/316</a></li>
+</ol>
+<p>Watch the video on YouTube: <a href="https://youtu.be/9b1bMwdK-4U">https://youtu.be/9b1bMwdK-4U</a></p>
+</article>
+      </div>
+      <section class="article-author" aria-labelledby="about-author"><div class="author-mark" aria-hidden="true">S</div><div><p class="blog-kicker">About the author</p><h2 id="about-author">Scott</h2><p>Scott writes from an engineering perspective on retrieval, evidence, and the conditions that let an application adopt a result.</p></div></section>
+      <section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related reading</p><h2 id="related-title">Explore the research notes</h2></div><a class="blog-rss-link" href="/blog/rss.xml">RSS feed <span aria-hidden="true">↗</span></a></div><ol><li><span>01</span><a href="/blog/dbpedia-linked-data-explained/">DBpedia explained: why linked data still matters</a><small>Knowledge graphs · 6 min</small></li><li><span>02</span><a href="/blog/transe-knowledge-graph-embeddings/">TransE explained: relationships beyond vector similarity</a><small>Knowledge graphs · 5 min</small></li><li><span>03</span><a href="/blog/rag-external-memory-data-governance/">RAG explained: external memory brings data governance back</a><small>Retrieval · 5 min</small></li><li><span>04</span><a href="/blog/reflexion-agent-memory-without-weight-updates/">Reflexion explained: agent memory without weight updates</a><small>Agent memory · 5 min</small></li><li><span>05</span><a href="/blog/hipporag-knowledge-graphs-for-rag/">HippoRAG explained: why RAG comes back to knowledge graphs</a><small>Retrieval · 5 min</small></li></ol></section>
+    </div>
+  </main>
+  <footer class="blog-footer">
+    <div class="container blog-footer-inner">
+      <div><a class="blog-footer-brand" href="/">Cortrix</a><p>Product updates and research notes for builders working with semantic data, retrieval, and agent memory.</p></div>
+      <div class="blog-footer-links"><a href="/semantic-storage/">Semantic Storage</a><a href="/#architecture">Architecture</a><a href="/blog/rss.xml">RSS</a><a href="https://github.com/cortrix/cortrix">GitHub</a><a href="/community/">Community</a><a href="/privacy/">Privacy</a></div>
+    </div>
+  </footer>
+  <script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="/assets/blog/image-dialog.js"></script>
+</body>
+</html>

@@ -2,6 +2,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2026-12-25",
+    "slug": "four-months-later-benchmark",
+    "title": "Benchmark | Four Months Later, Cortrix Ranks More Accurately",
+    "description": "We reran our August SciFact and NFCorpus benchmark on Cortrix with the same questions and query settings: nDCG@10 rose 15.4% and 9.9%, with no LLM at any step.",
+    "topic": "Inside Cortrix",
+    "bodyFile": "four-months-later-benchmark.html",
+    "readMinutes": 8,
+    "image": "/assets/blog/four-months-later-benchmark/cover-en.png",
+    "imageAlt": "Article cover: Benchmark, Four months later, Cortrix ranks more accurately, with SciFact nDCG@10 up 15.4% and NFCorpus up 9.9%",
+    "sourceKind": "Public evidence",
+    "sourceLabel": "December rerun results bundle",
+    "sourceDescription": "The scorecards for both test sets, the fingerprints of the question lists and the steps to rerun everything.",
+    "sourceUrl": "https://github.com/cortrix/cortrix-benchmarks/tree/7da136ae5f8e10b663406d6b6d4b7a052808de3b/results/published/beir-two-corpus-cpu-2026-12-v1"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2026-12-21",
     "slug": "semantic-storage-vs-vector-database",
     "title": "New page: semantic storage vs. vector database",
