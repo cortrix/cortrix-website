@@ -174,11 +174,11 @@
 <p><em>Information as of December 26, 2026. All numbers come from the original sources.</em></p>
 <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <h3>How long does Anthropic keep Claude Opus 5.6 API conversations?</h3>
-<p>30 days, unless your organization is eligible for zero data retention. The rule showed up with Fable 5 in June and now covers Opus 5.6. The previous Opus, 5.5, doesn't have it [1].</p>
+<p>30 days, then they're deleted except in limited cases. Organizations eligible for zero data retention are exempt. The rule showed up with Fable 5 in June and now covers Opus 5.6. The previous Opus, 5.5, doesn't have it [1].</p>
 <h3>If I delete a conversation from an agent's memory, is it really gone?</h3>
-<p>Not if you delete only the original text. Summaries and indexes made from it still carry the content, so they have to be deleted or rebuilt too. In one controlled test with made-up users, deleting only the text left the content recoverable every time [9].</p>
-<h3>How do I keep an agent from searching another customer's data?</h3>
-<p>Make the storage layer require the tenant filter, so it doesn't depend on every query remembering to include it. Qdrant 1.21 added a switch for this: turn it on, and a search that doesn't name a tenant gets rejected [6].</p>
+<p>Not if you delete only the original text. Summaries and indexes made from it can still carry the content, so they have to be deleted or rebuilt too. In one controlled test with made-up users, deleting only the text left the content recoverable every time [9].</p>
+<h3>What happens if an agent's query forgets to say which customer it's for?</h3>
+<p>Without a guard, it may search everyone's data. The storage layer can reject it instead, so you don't depend on every query remembering. Qdrant 1.21 added a switch for this: turn it on, and a search that doesn't name a tenant gets rejected [6].</p>
 <h3>What is semantic storage?</h3>
 <p>Semantic storage organizes information together with its meaning, relationships and source, so an application can find it by meaning and trace every result back to the passage it came from. Our guide goes further: <a href="https://cortrix.ai/semantic-storage/">What is semantic storage?</a></p>
 <h2 id="references">References</h2>
