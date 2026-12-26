@@ -8,7 +8,7 @@
     "description": "Every sentence you say to an agent leaves copies behind. A look at who decides how long they stay, whose data a query can see, and what a delete really removes.",
     "topic": "Agent memory",
     "bodyFile": "semantic-tech-insights-2026-w52.html",
-    "readMinutes": 7,
+    "readMinutes": 8,
     "image": "/assets/blog/semantic-tech-insights-2026-w52/S02-official-cover-en.png",
     "imageAlt": "Cover image: Semantic Tech Insights, 2026.12.28, with the Cortrix Semantic icon at top left, the title \"Where Does a Sentence Go After You Say It to an Agent?\", and on the right a stack of thin lines with an arrow pointing to three solid bars",
     "sourceKind": "Public references",
