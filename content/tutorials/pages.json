@@ -43,5 +43,20 @@
       "/docs/get-started/quickstart/"
     ],
     "evidence": "concept-semantic-storage-example.evidence.json"
+  },
+  {
+    "slug": "integration-claude-code-mcp",
+    "title": "Project memory across sessions: cortrix-mcp with the Claude Code setup",
+    "description": "Store a project decision through cortrix-mcp, find it from a fresh client process, and see the README's command for registering the server in Claude Code.",
+    "type": "integration",
+    "verifiedVersion": "main",
+    "verifiedCommit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "verifiedAt": "2026-12-28",
+    "publishedAt": "2026-12-28",
+    "related": [
+      "/blog/claude-code-carry-whole-project/",
+      "/docs/get-started/quickstart/"
+    ],
+    "evidence": "integration-claude-code-mcp.evidence.json"
   }
 ]

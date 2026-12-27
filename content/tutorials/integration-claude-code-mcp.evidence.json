@@ -1,0 +1,476 @@
+{
+  "schema": "autolane-evidence-1",
+  "page": "20261228-AQ-003-integration-claude-code-mcp",
+  "captured_at": "2026-12-28T01:06:15+08:00",
+  "capture": {
+    "tool": "autolane-capture",
+    "tool_commit": "4c232b040533f059f2667df644923b824e810e06",
+    "plan_sha256": "9504a929d93e7c66cf288c50762cc8db3d021b66a01f923330cb26fc4809a169"
+  },
+  "cortrix": {
+    "release_tag": null,
+    "commit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+    "image_id": "sha256:bee341f7bfbb3c3277d12b381bc1829385a795905a26f3e8527c58edc119c841",
+    "server_version": "{\"version\":\"1.0.0-rc.2\"}",
+    "packages": {
+      "cortrix": "main@6c6e39b10cc3"
+    },
+    "python_sdk_version": "1.0.0rc2"
+  },
+  "environment": {
+    "host_class": "linux-x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "docker": "29.7.2",
+    "auth": "off (shipped default)",
+    "image_provenance": "source: cortrix/cortrix main 6c6e39b10cc3657bfb478bf4e93d1689febe00f6 (git archive, 2026-12-21); runtime layout of the v1.0.0-rc.2 image",
+    "llm_calls": 0
+  },
+  "steps": [
+    {
+      "id": "s01",
+      "title": "Install the published MCP package",
+      "exit_code": 0,
+      "duration_ms": 18325,
+      "stdout_sha256": "9303942ee69edc66a5ac6ba961b76db0ac24574adb25aa5299b7f8a2ee5f88cb",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "1.0.0rc2"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "pip install cortrix-mcp==1.0.0rc2\n",
+      "stdout": "Collecting cortrix-mcp==1.0.0rc2\n  Using cached cortrix_mcp-1.0.0rc2-py3-none-any.whl.metadata (8.5 kB)\nRequirement already satisfied: httpx>=0.27.0 in <path> (from cortrix-mcp==1.0.0rc2) (0.29.0)\nCollecting mcp<3.0.0,>=2.0.0 (from cortrix-mcp==1.0.0rc2)\n  Using cached mcp-2.4.1-py3-none-any.whl.metadata (9.4 kB)\nRequirement already satisfied: anyio in <path> (from httpx>=0.27.0->cortrix-mcp==1.0.0rc2) (4.16.0)\nRequirement already satisfied: certifi in <path> (from httpx>=0.27.0->cortrix-mcp==1.0.0rc2) (2026.11.20)\nRequirement already satisfied: httpcore==1.* in <path> (from httpx>=0.27.0->cortrix-mcp==1.0.0rc2) (1.0.9)\nRequirement already satisfied: idna in <path> (from httpx>=0.27.0->cortrix-mcp==1.0.0rc2) (3.22)\nRequirement already satisfied: h11>=0.16 in <path> (from httpcore==1.*->httpx>=0.27.0->cortrix-mcp==1.0.0rc2) (0.16.0)\nCollecting httpx2>=2.10.0 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached httpx2-2.18.2-py3-none-any.whl.metadata (11 kB)\nCollecting jsonschema>=4.20.0 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)\nCollecting mcp-types==2.4.1 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached mcp_types-2.4.1-py3-none-any.whl.metadata (2.0 kB)\nCollecting opentelemetry-api>=1.28.0 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)\nCollecting pydantic>=2.12.0 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)\nCollecting pyjwt>=2.10.1 (from pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)\nCollecting python-multipart>=0.0.9 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached python_multipart-0.0.37-py3-none-any.whl.metadata (6.5 kB)\nCollecting sse-starlette>=3.0.0 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Downloading sse_starlette-5.0.0-py3-none-any.whl.metadata (26 kB)\nCollecting starlette>=0.27 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)\nRequirement already satisfied: typing-extensions>=4.13.0 in <path> (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2) (4.16.0)\nCollecting typing-inspection>=0.4.1 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)\nCollecting uvicorn>=0.31.1 (from mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)\nCollecting httpcore2==2.18.2 (from httpx2>=2.10.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached httpcore2-2.18.2-py3-none-any.whl.metadata (31 kB)\nCollecting truststore>=0.10 (from httpx2>=2.10.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)\nCollecting attrs>=22.2.0 (from jsonschema>=4.20.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)\nCollecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.20.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)\nCollecting referencing>=0.28.4 (from jsonschema>=4.20.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)\nCollecting rpds-py>=0.25.0 (from jsonschema>=4.20.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached rpds_py-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.1 kB)\nCollecting annotated-types>=0.6.0 (from pydantic>=2.12.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)\nCollecting pydantic-core==2.50.5 (from pydantic>=2.12.0->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)\nCollecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.5 kB)\nCollecting click>=7.0 (from uvicorn>=0.31.1->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\nCollecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)\nCollecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->cortrix-mcp==1.0.0rc2)\n  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)\nUsing cached cortrix_mcp-1.0.0rc2-py3-none-any.whl (30 kB)\nUsing cached mcp-2.4.1-py3-none-any.whl (515 kB)\nUsing cached mcp_types-2.4.1-py3-none-any.whl (69 kB)\nUsing cached httpx2-2.18.2-py3-none-any.whl (100 kB)\nUsing cached httpcore2-2.18.2-py3-none-any.whl (87 kB)\nUsing cached jsonschema-4.26.0-py3-none-any.whl (90 kB)\nUsing cached opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)\nUsing cached pydantic-2.14.4-py3-none-any.whl (494 kB)\nUsing cached pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)\nUsing cached pyjwt-2.15.1-py3-none-any.whl (33 kB)\nUsing cached python_multipart-0.0.37-py3-none-any.whl (33 kB)\nDownloading sse_starlette-5.0.0-py3-none-any.whl (26 kB)\nUsing cached starlette-1.11.2-py3-none-any.whl (81 kB)\nUsing cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)\nUsing cached uvicorn-0.58.0-py3-none-any.whl (89 kB)\nUsing cached annotated_types-0.8.0-py3-none-any.whl (13 kB)\nUsing cached attrs-26.1.0-py3-none-any.whl (67 kB)\nUsing cached click-8.5.1-py3-none-any.whl (126 kB)\nUsing cached cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)\nUsing cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)\nUsing cached referencing-0.37.0-py3-none-any.whl (26 kB)\nUsing cached rpds_py-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (370 kB)\nUsing cached truststore-0.10.5-py3-none-any.whl (19 kB)\nUsing cached cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)\nUsing cached pycparser-3.12-py3-none-any.whl (62 kB)\nInstalling collected packages: typing-inspection, truststore, rpds-py, python-multipart, pyjwt, pydantic-core, pycparser, opentelemetry-api, click, attrs, annotated-types, uvicorn, starlette, referencing, pydantic, httpcore2, cffi, sse-starlette, mcp-types, jsonschema-specifications, httpx2, cryptography, jsonschema, mcp, cortrix-mcp\nSuccessfully installed annotated-types-0.8.0 attrs-26.1.0 cffi-2.1.1 click-8.5.1 cortrix-mcp-1.0.0rc2 cryptography-51.0.1 httpcore2-2.18.2 httpx2-2.18.2 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-2.4.1 mcp-types-2.4.1 opentelemetry-api-1.46.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyjwt-2.15.1 python-multipart-0.0.37 referencing-0.37.0 rpds-py-2026.12.2 sse-starlette-5.0.0 starlette-1.11.2 truststore-0.10.5 typing-inspection-0.4.5 uvicorn-0.58.0\n",
+      "stderr": ""
+    },
+    {
+      "id": "s02",
+      "title": "Check the installed package version",
+      "exit_code": 0,
+      "duration_ms": 2231,
+      "stdout_sha256": "5ca7bef6c5ffc3e34fd58159a8b9ece9e1ae7ddf4f4a0f58e39546e37802ccca",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "Version: 1.0.0rc2"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "pip show cortrix-mcp | grep -F 'Version:'\n",
+      "stdout": "Version: 1.0.0rc2\n",
+      "stderr": ""
+    },
+    {
+      "id": "s03",
+      "title": "Read the transport and prerequisites",
+      "exit_code": 0,
+      "duration_ms": 626,
+      "stdout_sha256": "e5f7d2ebbbd9e3072bb429c4bf486613cbe54c6e949310ce1cb0f58634bdbf59",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "over the Model Context Protocol (stdio)",
+          "It talks HTTP directly to a running `cortrix-server`",
+          "It requires Python 3.10 or later."
+        ]
+      },
+      "expect_met": true,
+      "cmd": "grep -F -e 'over the Model Context Protocol (stdio)' -e 'It talks HTTP directly to a running' -e 'requires Python 3.10 or later' fixtures/core/cortrix-mcp/README.md\n",
+      "stdout": "over the Model Context Protocol (stdio), so IDE agents like **Claude Code**, **Cline**,\nIt talks HTTP directly to a running `cortrix-server` (no Python SDK in the path).\ncommand (the MCP stdio server entry point). It requires Python 3.10 or later.\n",
+      "stderr": ""
+    },
+    {
+      "id": "s04",
+      "title": "Read the example stdio client",
+      "exit_code": 0,
+      "duration_ms": 695,
+      "stdout_sha256": "759622ae3fe9700785a324356cb5a88ed5889813f88469e9a4fa33bf6462e793",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "NAMESPACE = \"project-memory\"",
+          "\"PATH\": os.environ[\"PATH\"]",
+          "\"CORTRIX_URL\": os.environ[\"CORTRIX_URL\"]",
+          "\"CORTRIX_NAMESPACE\": NAMESPACE",
+          "[\"cortrix-mcp\"], env=env, stdin=subprocess.PIPE",
+          "stdout=subprocess.PIPE",
+          "send(\"tools/list\", {})",
+          "send(\"tools/call\", {\"name\": name, \"arguments\": arguments})",
+          "first = run_client(\"store\", decision)",
+          "second = run_client(\"search\", question)",
+          "calls = {\"cortrix_memory_search\": {\"query\": value}}",
+          "server.stdin.close()",
+          "process.returncode",
+          "hit.get(\"block_id\") == memory_id and hit.get(\"content\") == decision"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "cat fixtures/mcp-project-memory.py\n",
+      "stdout": "\"\"\"Store and retrieve a decision using independent MCP stdio clients.\"\"\"\n\nimport argparse\nimport json\nimport os\nimport subprocess\nimport sys\nfrom contextlib import contextmanager\nfrom itertools import count\n\nNAMESPACE = \"project-memory\"\n\n\n@contextmanager\ndef connect():\n    env = {\n        \"PATH\": os.environ[\"PATH\"],\n        \"CORTRIX_URL\": os.environ[\"CORTRIX_URL\"],\n        \"CORTRIX_NAMESPACE\": NAMESPACE,\n    }\n    with subprocess.Popen(\n        [\"cortrix-mcp\"], env=env, stdin=subprocess.PIPE,\n        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,\n        text=True, encoding=\"utf-8\",\n    ) as server:\n        ids = count(1)\n\n        def send(method, params, *, notification=False):\n            request = {\"jsonrpc\": \"2.0\", \"method\": method, \"params\": params}\n            if not notification:\n                request[\"id\"] = next(ids)\n            server.stdin.write(json.dumps(request) + \"\\n\")\n            server.stdin.flush()\n            if notification:\n                return\n            for line in server.stdout:\n                response = json.loads(line)\n                if response.get(\"id\") == request[\"id\"]:\n                    if \"error\" in response:\n                        raise RuntimeError(f\"MCP request failed: {method}\")\n                    return response[\"result\"]\n            raise RuntimeError(f\"MCP server closed stdout during {method}\")\n\n        record = {\"client_pid\": os.getpid(), \"server_pid\": server.pid, \"calls\": {}}\n\n        def call(name, arguments):\n            result = send(\"tools/call\", {\"name\": name, \"arguments\": arguments})\n            if result.get(\"isError\"):\n                raise RuntimeError(f\"MCP tool failed: {name}\")\n            body = result.get(\"structuredContent\")\n            if body is None:\n                body = json.loads(result[\"content\"][0][\"text\"])\n            if body[\"meta\"][\"category\"] != \"success\":\n                raise RuntimeError(f\"Cortrix returned an unsuccessful result for {name}\")\n            record[\"calls\"][name] = {\"arguments\": arguments, \"result\": body}\n\n        try:\n            send(\"initialize\", {\n                \"protocolVersion\": \"2025-11-25\",\n                \"capabilities\": {},\n                \"clientInfo\": {\"name\": \"project-memory-example\", \"version\": \"1\"},\n            })\n            send(\"notifications/initialized\", {}, notification=True)\n            yield send, call, record\n        finally:\n            server.stdin.close()\n            record[\"server_exit_code\"] = server.wait(timeout=10)\n        if record[\"server_exit_code\"] != 0:\n            raise RuntimeError(\"The MCP server did not exit cleanly\")\n\n\ndef run_session(action, value):\n    with connect() as (send, call, record):\n        if action == \"store\":\n            calls = {\n                \"cortrix_create_namespace\": {\"name\": NAMESPACE},\n                \"cortrix_memory_create\": {\n                    \"namespace\": NAMESPACE, \"content\": value, \"memory_type\": \"fact\",\n                },\n            }\n        else:\n            calls = {\"cortrix_memory_search\": {\"query\": value}}\n\n        available = {tool[\"name\"]: tool for tool in send(\"tools/list\", {})[\"tools\"]}\n        record[\"tools\"] = {}\n        for name, arguments in calls.items():\n            schema = available[name][\"inputSchema\"]\n            record[\"tools\"][name] = {\n                \"inputs_used\": list(arguments),\n                \"required_inputs\": schema.get(\"required\", []),\n            }\n            call(name, arguments)\n    return record\n\n\ndef run_client(action, value):\n    process = subprocess.run(\n        [sys.executable, __file__, action, value],\n        capture_output=True, text=True, timeout=40, check=True,\n    )\n    record = json.loads(process.stdout)\n    record[\"client_exit_code\"] = process.returncode\n    return record\n\n\ndef demonstrate(decision, question):\n    first = run_client(\"store\", decision)\n    print(json.dumps({\"first_process\": first}, indent=2), flush=True)\n    created = first[\"calls\"][\"cortrix_memory_create\"][\"result\"][\"data\"]\n    memory_id = created[\"memory_id\"]\n    if not memory_id or created[\"status\"] != \"active\":\n        raise RuntimeError(\"Expected an active memory with an ID\")\n\n    second = run_client(\"search\", question)\n    print(json.dumps({\"second_process\": second}, indent=2), flush=True)\n    for key in (\"client_pid\", \"server_pid\"):\n        if first[key] == second[key]:\n            raise RuntimeError(f\"Expected distinct {key} values\")\n\n    results = second[\"calls\"][\"cortrix_memory_search\"][\"result\"][\"data\"][\"results\"]\n    if not any(\n        hit.get(\"block_id\") == memory_id and hit.get(\"content\") == decision\n        for hit in results\n    ):\n        raise RuntimeError(\"The fresh client did not find the stored decision and ID\")\n    print(json.dumps({\n        \"distinct_client_processes\": True,\n        \"distinct_mcp_server_processes\": True,\n        \"matched_memory_id\": memory_id,\n    }, indent=2))\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(description=__doc__)\n    modes = parser.add_subparsers(dest=\"action\", required=True)\n    modes.add_parser(\"store\").add_argument(\"value\", metavar=\"DECISION\")\n    modes.add_parser(\"search\").add_argument(\"value\", metavar=\"QUESTION\")\n    demo = modes.add_parser(\"demo\")\n    demo.add_argument(\"decision\")\n    demo.add_argument(\"question\")\n    args = parser.parse_args()\n    if args.action == \"demo\":\n        demonstrate(args.decision, args.question)\n    else:\n        print(json.dumps(run_session(args.action, args.value)))\n",
+      "stderr": ""
+    },
+    {
+      "id": "s05",
+      "title": "Store a decision and retrieve it from a fresh stdio client",
+      "exit_code": 0,
+      "duration_ms": 5486,
+      "stdout_sha256": "8ed952267952bf6aaaf85271d72eb5d0eb93c7f8cb2e558ab0de6c51142b4b74",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "\"first_process\"",
+          "\"second_process\"",
+          "\"client_pid\":",
+          "\"server_pid\":",
+          "\"client_exit_code\": 0",
+          "\"server_exit_code\": 0",
+          "\"distinct_client_processes\": true",
+          "\"distinct_mcp_server_processes\": true",
+          "\"cortrix_create_namespace\"",
+          "\"name\": \"project-memory\"",
+          "\"cortrix_memory_create\"",
+          "\"namespace\": \"project-memory\"",
+          "\"required_inputs\": [\n          \"namespace\"",
+          "\"memory_type\": \"fact\"",
+          "\"memory_id\": \"",
+          "\"status\": \"active\"",
+          "\"cortrix_memory_search\"",
+          "\"arguments\": {\n          \"query\": \"How long should we retain Finch release artifacts?\"\n        }",
+          "\"block_id\": \"",
+          "\"content\": \"Keep Finch release artifacts for 45 days to cover the monthly rollback window.\"",
+          "\"matched_memory_id\": \""
+        ]
+      },
+      "expect_met": true,
+      "cmd": "python3 fixtures/mcp-project-memory.py demo 'Keep Finch release artifacts for 45 days to cover the monthly rollback window.' 'How long should we retain Finch release artifacts?'\n",
+      "stdout": "{\n  \"first_process\": {\n    \"client_pid\": 3878821,\n    \"server_pid\": 3878822,\n    \"calls\": {\n      \"cortrix_create_namespace\": {\n        \"arguments\": {\n          \"name\": \"project-memory\"\n        },\n        \"result\": {\n          \"data\": {\n            \"block_count\": 0,\n            \"created_at\": 1798391170818,\n            \"doc_count\": 0,\n            \"name\": \"project-memory\",\n            \"namespace\": \"project-memory\",\n            \"status\": \"active\",\n            \"updated_at\": 1798391170818\n          },\n          \"meta\": {\n            \"retryable\": false,\n            \"category\": \"success\",\n            \"retry_after_ms\": null,\n            \"structured_data\": {\n              \"trace_id\": \"29a8540e-1af4-4400-8928-98a78129c3f5\",\n              \"session_id\": \"mcp-session-7329bc90a8ef\"\n            }\n          }\n        }\n      },\n      \"cortrix_memory_create\": {\n        \"arguments\": {\n          \"namespace\": \"project-memory\",\n          \"content\": \"Keep Finch release artifacts for 45 days to cover the monthly rollback window.\",\n          \"memory_type\": \"fact\"\n        },\n        \"result\": {\n          \"data\": {\n            \"memory_id\": \"01MAW7F1XPYYRVZFY6EPGWRCN0\",\n            \"status\": \"active\"\n          },\n          \"meta\": {\n            \"retryable\": false,\n            \"category\": \"success\",\n            \"retry_after_ms\": null,\n            \"structured_data\": {\n              \"trace_id\": \"96cb2765-dbd3-48a0-81ba-ba3c8ab4f3fe\",\n              \"session_id\": \"mcp-session-7329bc90a8ef\"\n            }\n          }\n        }\n      }\n    },\n    \"tools\": {\n      \"cortrix_create_namespace\": {\n        \"inputs_used\": [\n          \"name\"\n        ],\n        \"required_inputs\": [\n          \"name\"\n        ]\n      },\n      \"cortrix_memory_create\": {\n        \"inputs_used\": [\n          \"namespace\",\n          \"content\",\n          \"memory_type\"\n        ],\n        \"required_inputs\": [\n          \"namespace\",\n          \"content\",\n          \"memory_type\"\n        ]\n      }\n    },\n    \"server_exit_code\": 0,\n    \"client_exit_code\": 0\n  }\n}\n{\n  \"second_process\": {\n    \"client_pid\": 3878828,\n    \"server_pid\": 3878829,\n    \"calls\": {\n      \"cortrix_memory_search\": {\n        \"arguments\": {\n          \"query\": \"How long should we retain Finch release artifacts?\"\n        },\n        \"result\": {\n          \"data\": {\n            \"degraded\": false,\n            \"latency_ms\": 57,\n            \"results\": [\n              {\n                \"block_id\": \"01MAW7F1XPYYRVZFY6EPGWRCN0\",\n                \"content\": \"Keep Finch release artifacts for 45 days to cover the monthly rollback window.\",\n                \"created_at\": \"\",\n                \"decay_factor\": 1.0,\n                \"expired\": false,\n                \"final_score\": 0.032786883413791656,\n                \"interaction_id\": \"\",\n                \"memory_type\": \"fact\",\n                \"metadata\": \"{\\\"block_id\\\":\\\"01MAW7F1XPYYRVZFY6EPGWRCN0\\\",\\\"extracted_at\\\":1798391170998,\\\"extraction_method\\\":\\\"explicit\\\",\\\"last_modified_at\\\":1798391170998,\\\"memory_type\\\":\\\"fact\\\",\\\"status\\\":\\\"active\\\",\\\"user_id\\\":\\\"default\\\"}\",\n                \"query_text\": \"\",\n                \"response_text\": \"\",\n                \"score\": 0.032786883413791656,\n                \"session_id\": \"\"\n              }\n            ],\n            \"total_results\": 1\n          },\n          \"meta\": {\n            \"retryable\": false,\n            \"category\": \"success\",\n            \"retry_after_ms\": null,\n            \"structured_data\": {\n              \"trace_id\": \"71d9a387-d963-4a46-9193-18c620fa6bda\",\n              \"session_id\": \"mcp-session-2cf9f9e3948f\"\n            }\n          }\n        }\n      }\n    },\n    \"tools\": {\n      \"cortrix_memory_search\": {\n        \"inputs_used\": [\n          \"query\"\n        ],\n        \"required_inputs\": [\n          \"query\"\n        ]\n      }\n    },\n    \"server_exit_code\": 0,\n    \"client_exit_code\": 0\n  }\n}\n{\n  \"distinct_client_processes\": true,\n  \"distinct_mcp_server_processes\": true,\n  \"matched_memory_id\": \"01MAW7F1XPYYRVZFY6EPGWRCN0\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "s06",
+      "title": "Read the pinned Claude Code registration instructions",
+      "exit_code": 0,
+      "duration_ms": 659,
+      "stdout_sha256": "7888c0393d0c3ddab5e3f3156d1fe53c51234afb7305a9d1ea04b37725929163",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "### Claude Code",
+          "Register the server with the `claude` CLI from your project directory:",
+          "claude mcp add cortrix --scope project",
+          "--env CORTRIX_URL=http://127.0.0.1:8420",
+          "--env CORTRIX_API_KEY=your-cortrix-api-key",
+          "-- cortrix-mcp",
+          "This writes a `.mcp.json` file in the project. Claude Code asks you to approve a",
+          "project-scoped server the first time you start it; run `/mcp` to check the",
+          "connection. `cortrix-mcp` must be on the `PATH` that Claude Code starts with, or",
+          "be given as an absolute path."
+        ]
+      },
+      "expect_met": true,
+      "cmd": "awk '/^### Claude Desktop$/ { exit } /^### Claude Code$/ { show=1 } show' fixtures/core/cortrix-mcp/README.md\n",
+      "stdout": "### Claude Code\n\nRegister the server with the `claude` CLI from your project directory:\n\n```bash\nclaude mcp add cortrix --scope project \\\n  --env CORTRIX_URL=http://127.0.0.1:8420 \\\n  --env CORTRIX_API_KEY=your-cortrix-api-key \\\n  -- cortrix-mcp\n```\n\nThis writes a `.mcp.json` file in the project. Claude Code asks you to approve a\nproject-scoped server the first time you start it; run `/mcp` to check the\nconnection. `cortrix-mcp` must be on the `PATH` that Claude Code starts with, or\nbe given as an absolute path.\n\n",
+      "stderr": ""
+    },
+    {
+      "id": "s07",
+      "title": "Read the default namespace setting",
+      "exit_code": 0,
+      "duration_ms": 673,
+      "stdout_sha256": "50ddba4d6e5faa56010d0d53d7967d638ce450a598b59350832c3b9f9882a91d",
+      "expect": {
+        "exit_code": 0,
+        "contains": [
+          "| `CORTRIX_NAMESPACE` | default namespace | `default` |"
+        ]
+      },
+      "expect_met": true,
+      "cmd": "grep '^. .CORTRIX_NAMESPACE. . default namespace' fixtures/core/cortrix-mcp/README.md\n",
+      "stdout": "| `CORTRIX_NAMESPACE` | default namespace | `default` |\n",
+      "stderr": ""
+    }
+  ],
+  "claims": [
+    {
+      "id": "c01",
+      "text": "cortrix-mcp talks to a running cortrix-server, and memories can be stored and searched through it.",
+      "kind": "behavior",
+      "steps": [
+        "s03",
+        "s05"
+      ],
+      "quote": "It talks HTTP directly to a running `cortrix-server` (no Python SDK in the path)."
+    },
+    {
+      "id": "c02",
+      "text": "A decision stored by one client process was found by a second client process started after the first had exited.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "\"matched_memory_id\": \"01MAW7F1XPYYRVZFY6EPGWRCN0\""
+    },
+    {
+      "id": "c03",
+      "text": "The recording used an example Model Context Protocol client that starts cortrix-mcp over stdio; Claude Code was not run, and the registration command comes from the README.",
+      "kind": "behavior",
+      "steps": [
+        "s03",
+        "s04",
+        "s05",
+        "s06"
+      ],
+      "quote": "over the Model Context Protocol (stdio)"
+    },
+    {
+      "id": "c04",
+      "text": "A session in the recording is one client process and the cortrix-mcp process it started, communicating over standard input and output.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "[\"cortrix-mcp\"], env=env, stdin=subprocess.PIPE,"
+    },
+    {
+      "id": "c05",
+      "text": "cortrix-mcp talks HTTP directly to a running cortrix-server.",
+      "kind": "behavior",
+      "steps": [
+        "s03"
+      ],
+      "quote": "It talks HTTP directly to a running `cortrix-server`"
+    },
+    {
+      "id": "c06",
+      "text": "The documentation says the cortrix-mcp package requires Python 3.10 or later.",
+      "kind": "config",
+      "steps": [
+        "s03"
+      ],
+      "quote": "It requires Python 3.10 or later."
+    },
+    {
+      "id": "c07",
+      "text": "The example client reads the server address from CORTRIX_URL, and the documentation says to register cortrix-mcp with a command that sets it to http://127.0.0.1:8420.",
+      "kind": "config",
+      "steps": [
+        "s04",
+        "s06"
+      ],
+      "quote": "--env CORTRIX_URL=http://127.0.0.1:8420"
+    },
+    {
+      "id": "c08",
+      "text": "cortrix-mcp 1.0.0rc2 was installed with pip.",
+      "kind": "output",
+      "steps": [
+        "s01"
+      ],
+      "quote": "Collecting cortrix-mcp==1.0.0rc2"
+    },
+    {
+      "id": "c09",
+      "text": "The installed package reports version 1.0.0rc2.",
+      "kind": "output",
+      "steps": [
+        "s02"
+      ],
+      "quote": "Version: 1.0.0rc2"
+    },
+    {
+      "id": "c10",
+      "text": "The example client launches cortrix-mcp with only PATH, CORTRIX_URL and CORTRIX_NAMESPACE=project-memory in its environment, so no API key is passed.",
+      "kind": "config",
+      "steps": [
+        "s04"
+      ],
+      "quote": "\"CORTRIX_NAMESPACE\": NAMESPACE,"
+    },
+    {
+      "id": "c11",
+      "text": "The demo mode runs the client to store a decision, waits for it to finish, then runs it again with the question.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "second = run_client(\"search\", question)"
+    },
+    {
+      "id": "c12",
+      "text": "The second client process is launched with the search subcommand and the question, and the question is its only data argument.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "[sys.executable, __file__, action, value],"
+    },
+    {
+      "id": "c13",
+      "text": "The first process creates the project-memory namespace and then writes the decision as a memory of type fact.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "\"memory_type\": \"fact\""
+    },
+    {
+      "id": "c14",
+      "text": "namespace is a required input of cortrix_memory_create, and the client passes it although it also sets CORTRIX_NAMESPACE.",
+      "kind": "config",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "\"required_inputs\": [\n          \"namespace\","
+    },
+    {
+      "id": "c15",
+      "text": "The second process had different client and server process IDs and its search call passed only query.",
+      "kind": "output",
+      "steps": [
+        "s05"
+      ],
+      "quote": "\"client_pid\": 3878828,"
+    },
+    {
+      "id": "c16",
+      "text": "The search returned the stored text with a block_id equal to the first memory_id, without a namespace argument, while CORTRIX_NAMESPACE was project-memory.",
+      "kind": "output",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "\"block_id\": \"01MAW7F1XPYYRVZFY6EPGWRCN0\","
+    },
+    {
+      "id": "c17",
+      "text": "The first client and cortrix-mcp processes had exited before the search, so the decision was held by cortrix-server; the run did not restart the server or use a second machine.",
+      "kind": "behavior",
+      "steps": [
+        "s03",
+        "s04",
+        "s05"
+      ],
+      "quote": "\"server_exit_code\": 0,"
+    },
+    {
+      "id": "c18",
+      "text": "The recorded command prints the README's Claude Code section, the claude command in it was not run, and the page's copy of the output leaves out the lines that follow that command.",
+      "kind": "output",
+      "steps": [
+        "s06"
+      ],
+      "quote": "### Claude Code"
+    },
+    {
+      "id": "c19",
+      "text": "The README configuration table has a CORTRIX_NAMESPACE row describing the default namespace.",
+      "kind": "config",
+      "steps": [
+        "s07"
+      ],
+      "quote": "| `CORTRIX_NAMESPACE` | default namespace | `default` |"
+    },
+    {
+      "id": "c20",
+      "text": "The README's command lacks the CORTRIX_NAMESPACE option, which was added to match the recorded run.",
+      "kind": "config",
+      "steps": [
+        "s04",
+        "s06",
+        "s07"
+      ],
+      "quote": "-- cortrix-mcp"
+    },
+    {
+      "id": "c21",
+      "text": "The API key in the command is a placeholder, and the adapted command was not run.",
+      "kind": "config",
+      "steps": [
+        "s05",
+        "s06"
+      ],
+      "quote": "--env CORTRIX_API_KEY=your-cortrix-api-key"
+    },
+    {
+      "id": "c22",
+      "text": "The documentation says the registration command writes a .mcp.json file in the project.",
+      "kind": "behavior",
+      "steps": [
+        "s06"
+      ],
+      "quote": "This writes a `.mcp.json` file in the project."
+    },
+    {
+      "id": "c25",
+      "text": "The documentation says Claude Code asks you to approve a project-scoped server the first time you start it, and to run /mcp to check the connection.",
+      "kind": "behavior",
+      "steps": [
+        "s06"
+      ],
+      "quote": "project-scoped server the first time you start it; run `/mcp` to check the"
+    },
+    {
+      "id": "c26",
+      "text": "The documentation says cortrix-mcp must be on the PATH that Claude Code starts with, or be given as an absolute path.",
+      "kind": "config",
+      "steps": [
+        "s06"
+      ],
+      "quote": "connection. `cortrix-mcp` must be on the `PATH` that Claude Code starts with, or\nbe given as an absolute path."
+    },
+    {
+      "id": "c23",
+      "text": "The recording shows explicit tool calls by the example client, not Claude Code deciding to store or search.",
+      "kind": "behavior",
+      "steps": [
+        "s04",
+        "s05"
+      ],
+      "quote": "\"cortrix_memory_create\": {"
+    },
+    {
+      "id": "c24",
+      "text": "Asking the agent in CLAUDE.md to use the two memory tools is a suggestion that was not run.",
+      "kind": "config",
+      "steps": [
+        "s05"
+      ],
+      "quote": "\"cortrix_memory_search\": {"
+    }
+  ],
+  "public_refs": [
+    {
+      "url": "https://pypi.org/project/cortrix-mcp/1.0.0rc2/",
+      "why": "Published package version installed for the stdio example."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code",
+      "why": "Claude Code registration instructions at the pinned Cortrix commit."
+    },
+    {
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#configuration",
+      "why": "Definition of the default namespace environment variable added to the registration example."
+    }
+  ],
+  "redaction": {
+    "rules_version": "1",
+    "replaced": {
+      "local_path": 7
+    }
+  },
+  "core_files": [
+    {
+      "path": "cortrix-mcp/README.md",
+      "fixture": "fixtures/core/cortrix-mcp/README.md",
+      "commit": "6c6e39b10cc3657bfb478bf4e93d1689febe00f6",
+      "url": "https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md",
+      "sha256": "f83725e75693e10c4dc60dfa1a4a9e9ff1b10e04ff67728fcb0f081d8ebf3e7a"
+    }
+  ]
+}

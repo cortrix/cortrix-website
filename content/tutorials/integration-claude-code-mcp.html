@@ -1,0 +1,311 @@
+<p data-claim="c01 c02">How do you keep context between Claude Code sessions? One way is to store decisions in a running <code>cortrix-server</code> through <code>cortrix-mcp</code> and search for them later, and in the run recorded here a decision stored by one client process was found by a second one started after the first had exited.</p>
+
+<p data-claim="c03">The recording used an example MCP (Model Context Protocol) client that starts <code>cortrix-mcp</code> over stdio, and Claude Code itself was not run. The registration command for Claude Code further down comes from the <code>cortrix-mcp</code> README.</p>
+
+<h2>What was run, and what was not</h2>
+
+<p data-claim="c04">In this page, a "session" in the recording means one client process together with the <code>cortrix-mcp</code> process it started. The example client talks to <code>cortrix-mcp</code> by writing requests to its standard input and reading responses from its standard output.</p>
+
+<p data-claim="c05 c06">You need a running <code>cortrix-server</code>, which <code>cortrix-mcp</code> talks to directly over HTTP, and the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md">cortrix-mcp documentation</a> says the package requires Python 3.10 or later.</p>
+
+<p data-claim="c07">The example client reads the server address from <code>CORTRIX_URL</code>. The documentation says to register <code>cortrix-mcp</code> in Claude Code with a command that sets this variable to the address below, so change the value if your <code>cortrix-server</code> listens somewhere else.</p>
+
+<pre><code>export CORTRIX_URL=http://127.0.0.1:8420</code></pre>
+
+<h2>Install cortrix-mcp</h2>
+
+<p data-claim="c08">Start by installing the package at the version used for this page.</p>
+
+<pre data-step="s01" data-part="cmd"><code>pip install cortrix-mcp==1.0.0rc2</code></pre>
+
+<pre data-step="s01" data-part="out"><code>Collecting cortrix-mcp==1.0.0rc2
+...
+Successfully installed annotated-types-0.8.0 attrs-26.1.0 cffi-2.1.1 click-8.5.1 cortrix-mcp-1.0.0rc2 cryptography-51.0.1 httpcore2-2.18.2 httpx2-2.18.2 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-2.4.1 mcp-types-2.4.1 opentelemetry-api-1.46.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyjwt-2.15.1 python-multipart-0.0.37 referencing-0.37.0 rpds-py-2026.12.2 sse-starlette-5.0.0 starlette-1.11.2 truststore-0.10.5 typing-inspection-0.4.5 uvicorn-0.58.0</code></pre>
+
+<pre data-step="s02" data-part="cmd"><code>pip show cortrix-mcp | grep -F 'Version:'</code></pre>
+
+<pre data-step="s02" data-part="out"><code>Version: 1.0.0rc2</code></pre>
+
+<p data-claim="c09">The <code>1.0.0rc2</code> shown here is the version string the installed package reports, as recorded.</p>
+
+<h2>The example client</h2>
+
+<p data-claim="c10">Save the following source as <code>fixtures/mcp-project-memory.py</code>. It launches the <code>cortrix-mcp</code> command with only <code>PATH</code>, <code>CORTRIX_URL</code> and <code>CORTRIX_NAMESPACE=project-memory</code> in its environment, so no API key is passed to it.</p>
+
+<pre data-step="s04" data-part="cmd"><code>cat fixtures/mcp-project-memory.py</code></pre>
+
+<pre data-step="s04" data-part="out"><code>"""Store and retrieve a decision using independent MCP stdio clients."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from contextlib import contextmanager
+from itertools import count
+
+NAMESPACE = "project-memory"
+
+
+@contextmanager
+def connect():
+    env = {
+        "PATH": os.environ["PATH"],
+        "CORTRIX_URL": os.environ["CORTRIX_URL"],
+        "CORTRIX_NAMESPACE": NAMESPACE,
+    }
+    with subprocess.Popen(
+        ["cortrix-mcp"], env=env, stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        text=True, encoding="utf-8",
+    ) as server:
+        ids = count(1)
+
+        def send(method, params, *, notification=False):
+            request = {"jsonrpc": "2.0", "method": method, "params": params}
+            if not notification:
+                request["id"] = next(ids)
+            server.stdin.write(json.dumps(request) + "\n")
+            server.stdin.flush()
+            if notification:
+                return
+            for line in server.stdout:
+                response = json.loads(line)
+                if response.get("id") == request["id"]:
+                    if "error" in response:
+                        raise RuntimeError(f"MCP request failed: {method}")
+                    return response["result"]
+            raise RuntimeError(f"MCP server closed stdout during {method}")
+
+        record = {"client_pid": os.getpid(), "server_pid": server.pid, "calls": {}}
+
+        def call(name, arguments):
+            result = send("tools/call", {"name": name, "arguments": arguments})
+            if result.get("isError"):
+                raise RuntimeError(f"MCP tool failed: {name}")
+            body = result.get("structuredContent")
+            if body is None:
+                body = json.loads(result["content"][0]["text"])
+            if body["meta"]["category"] != "success":
+                raise RuntimeError(f"Cortrix returned an unsuccessful result for {name}")
+            record["calls"][name] = {"arguments": arguments, "result": body}
+
+        try:
+            send("initialize", {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {"name": "project-memory-example", "version": "1"},
+            })
+            send("notifications/initialized", {}, notification=True)
+            yield send, call, record
+        finally:
+            server.stdin.close()
+            record["server_exit_code"] = server.wait(timeout=10)
+        if record["server_exit_code"] != 0:
+            raise RuntimeError("The MCP server did not exit cleanly")
+
+
+def run_session(action, value):
+    with connect() as (send, call, record):
+        if action == "store":
+            calls = {
+                "cortrix_create_namespace": {"name": NAMESPACE},
+                "cortrix_memory_create": {
+                    "namespace": NAMESPACE, "content": value, "memory_type": "fact",
+                },
+            }
+        else:
+            calls = {"cortrix_memory_search": {"query": value}}
+
+        available = {tool["name"]: tool for tool in send("tools/list", {})["tools"]}
+        record["tools"] = {}
+        for name, arguments in calls.items():
+            schema = available[name]["inputSchema"]
+            record["tools"][name] = {
+                "inputs_used": list(arguments),
+                "required_inputs": schema.get("required", []),
+            }
+            call(name, arguments)
+    return record
+
+
+def run_client(action, value):
+    process = subprocess.run(
+        [sys.executable, __file__, action, value],
+        capture_output=True, text=True, timeout=40, check=True,
+    )
+    record = json.loads(process.stdout)
+    record["client_exit_code"] = process.returncode
+    return record
+
+
+def demonstrate(decision, question):
+    first = run_client("store", decision)
+    print(json.dumps({"first_process": first}, indent=2), flush=True)
+    created = first["calls"]["cortrix_memory_create"]["result"]["data"]
+    memory_id = created["memory_id"]
+    if not memory_id or created["status"] != "active":
+        raise RuntimeError("Expected an active memory with an ID")
+
+    second = run_client("search", question)
+    print(json.dumps({"second_process": second}, indent=2), flush=True)
+    for key in ("client_pid", "server_pid"):
+        if first[key] == second[key]:
+            raise RuntimeError(f"Expected distinct {key} values")
+
+    results = second["calls"]["cortrix_memory_search"]["result"]["data"]["results"]
+    if not any(
+        hit.get("block_id") == memory_id and hit.get("content") == decision
+        for hit in results
+    ):
+        raise RuntimeError("The fresh client did not find the stored decision and ID")
+    print(json.dumps({
+        "distinct_client_processes": True,
+        "distinct_mcp_server_processes": True,
+        "matched_memory_id": memory_id,
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="action", required=True)
+    modes.add_parser("store").add_argument("value", metavar="DECISION")
+    modes.add_parser("search").add_argument("value", metavar="QUESTION")
+    demo = modes.add_parser("demo")
+    demo.add_argument("decision")
+    demo.add_argument("question")
+    args = parser.parse_args()
+    if args.action == "demo":
+        demonstrate(args.decision, args.question)
+    else:
+        print(json.dumps(run_session(args.action, args.value)))</code></pre>
+
+<h2>Store a decision in the first client process</h2>
+
+<p data-claim="c11 c12">The <code>demo</code> mode takes a made-up project decision and a question about it. It runs the client once to store the decision, waits for that process to finish, and then runs it again with the <code>search</code> subcommand and the question.</p>
+
+<pre data-step="s05" data-part="cmd"><code>python3 fixtures/mcp-project-memory.py demo 'Keep Finch release artifacts for 45 days to cover the monthly rollback window.' 'How long should we retain Finch release artifacts?'</code></pre>
+
+<p data-claim="c13">The first process creates the <code>project-memory</code> namespace with <code>cortrix_create_namespace</code> and then writes the decision with <code>cortrix_memory_create</code> as a memory of type <code>fact</code>. The output below leaves out some lines of each result.</p>
+
+<pre data-step="s05" data-part="out"><code>{
+  "first_process": {
+    "client_pid": 3878821,
+    "server_pid": 3878822,
+    "calls": {
+      "cortrix_create_namespace": {
+        "arguments": {
+          "name": "project-memory"
+        },
+...
+      "cortrix_memory_create": {
+        "arguments": {
+          "namespace": "project-memory",
+          "content": "Keep Finch release artifacts for 45 days to cover the monthly rollback window.",
+          "memory_type": "fact"
+        },
+        "result": {
+          "data": {
+            "memory_id": "01MAW7F1XPYYRVZFY6EPGWRCN0",
+            "status": "active"
+          },
+...
+      "cortrix_memory_create": {
+        "inputs_used": [
+          "namespace",
+          "content",
+          "memory_type"
+        ],
+        "required_inputs": [
+          "namespace",
+          "content",
+          "memory_type"
+        ]
+      }
+    },
+    "server_exit_code": 0,
+    "client_exit_code": 0
+  }
+}</code></pre>
+
+<p data-claim="c14">The server's tool list marks <code>namespace</code> as a required input of <code>cortrix_memory_create</code>, so you have to pass it in the call even though the client also sets <code>CORTRIX_NAMESPACE</code>.</p>
+
+<h2>Find it from a second client process</h2>
+
+<p data-claim="c12 c15">The second process has different process IDs for both the client and <code>cortrix-mcp</code>. Its command line carries the <code>search</code> subcommand and the question, so the question is the only data argument, and its <code>cortrix_memory_search</code> call passes only <code>query</code>.</p>
+
+<pre data-step="s05" data-part="out"><code>{
+  "second_process": {
+    "client_pid": 3878828,
+    "server_pid": 3878829,
+    "calls": {
+      "cortrix_memory_search": {
+        "arguments": {
+          "query": "How long should we retain Finch release artifacts?"
+        },
+        "result": {
+          "data": {
+...
+            "results": [
+              {
+                "block_id": "01MAW7F1XPYYRVZFY6EPGWRCN0",
+                "content": "Keep Finch release artifacts for 45 days to cover the monthly rollback window.",
+...
+                "memory_type": "fact",
+...
+            "total_results": 1
+          },
+...
+    "server_exit_code": 0,
+    "client_exit_code": 0
+  }
+}
+{
+  "distinct_client_processes": true,
+  "distinct_mcp_server_processes": true,
+  "matched_memory_id": "01MAW7F1XPYYRVZFY6EPGWRCN0"
+}</code></pre>
+
+<p data-claim="c16">The search returned the stored text, and its <code>block_id</code> is the same value as the <code>memory_id</code> that the first process received. The call passed no <code>namespace</code>, while the client had set <code>CORTRIX_NAMESPACE</code> to <code>project-memory</code>.</p>
+
+<p data-claim="c17">Because the first client and its <code>cortrix-mcp</code> process had already exited, the decision wasn't being held by either of them; it was kept on the other side of the HTTP connection, by <code>cortrix-server</code>. The run didn't restart the server or use a second machine, so it shows nothing about either case.</p>
+
+<h2>Register the server in Claude Code</h2>
+
+<p data-claim="c18">The next command prints the "Claude Code" section of the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code">cortrix-mcp README</a>, and the <code>claude</code> command inside that output was not run. The output below leaves out the lines that follow the command.</p>
+
+<pre data-step="s06" data-part="cmd"><code>awk '/^### Claude Desktop$/ { exit } /^### Claude Code$/ { show=1 } show' fixtures/core/cortrix-mcp/README.md</code></pre>
+
+<pre data-step="s06" data-part="out"><code>### Claude Code
+
+Register the server with the `claude` CLI from your project directory:
+
+```bash
+claude mcp add cortrix --scope project \
+  --env CORTRIX_URL=http://127.0.0.1:8420 \
+  --env CORTRIX_API_KEY=your-cortrix-api-key \
+  -- cortrix-mcp
+```
+...</code></pre>
+
+<p data-claim="c19">The following command prints the <code>CORTRIX_NAMESPACE</code> row from the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#configuration">configuration table</a> in the same file.</p>
+
+<pre data-step="s07" data-part="cmd"><code>grep '^. .CORTRIX_NAMESPACE. . default namespace' fixtures/core/cortrix-mcp/README.md</code></pre>
+
+<pre data-step="s07" data-part="out"><code>| `CORTRIX_NAMESPACE` | default namespace | `default` |</code></pre>
+
+<p data-claim="c20 c21">The README's command doesn't have <code>--env CORTRIX_NAMESPACE=project-memory</code>. It's added below to match the namespace of the recorded run, and the variable comes from that configuration table. The value <code>your-cortrix-api-key</code> is a placeholder. The following command comes from the cortrix-mcp README, with that one option added, and was not run for this page.</p>
+
+<pre><code>claude mcp add cortrix --scope project \
+  --env CORTRIX_URL=http://127.0.0.1:8420 \
+  --env CORTRIX_API_KEY=your-cortrix-api-key \
+  --env CORTRIX_NAMESPACE=project-memory \
+  -- cortrix-mcp</code></pre>
+
+<p data-claim="c22 c25 c26">The <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code">documentation</a> says that this kind of registration writes a <code>.mcp.json</code> file in the project, and that Claude Code asks you to approve a project-scoped server the first time you start it. The documentation also says to run <code>/mcp</code> to check the connection, and that <code>cortrix-mcp</code> must be on the <code>PATH</code> that Claude Code starts with or be given as an absolute path.</p>
+
+<h2>What this setup does not do by itself</h2>
+
+<p data-claim="c23">The recording shows explicit tool calls made by the example client. It doesn't show Claude Code deciding to store or search anything, and the decision here was stored because the client called <code>cortrix_memory_create</code>.</p>
+
+<p data-claim="c24">One thing you could try, which was not run for this page, is to ask the agent in your <code>CLAUDE.md</code> to store project decisions with <code>cortrix_memory_create</code> and to look them up with <code>cortrix_memory_search</code> in the <code>project-memory</code> namespace.</p>
