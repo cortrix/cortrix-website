@@ -1,0 +1,83 @@
+<p><strong>Summary</strong>: Cortrix is open source semantic storage for AI agents. Can you hand a contract straight to AI? We tested three Claude models on 840 public contract questions. The mid-range one did best, finding 80% of the passages legal experts had marked. Dates, insurance, and any answer that a clause isn't there still need a person. Here's the checklist.</p>
+<h2>Before you hand it over: 3 things to do</h2>
+<p><strong>1. Read the confidentiality clause.</strong> Most contracts say who can see them and when you need the other side's consent. Check that first, then use an AI tool whose data terms fit. If you're not sure, ask the other side. It takes a minute, and it's hard to undo later.</p>
+<p><strong>2. Ask about one type of clause at a time.</strong> "Any risks here?" gets you a few highlights and no idea what was skipped. "Does this renew automatically?" and "Who can end it early?" get you answers you can check.</p>
+<p><strong>3. Ask for the exact wording.</strong> An answer without the original text doesn't count. With the wording in hand, you can go back to that page and read what comes before and after it.</p>
+<h2>When the answer comes back: 5 places to look again</h2>
+<p><strong>1. Dates.</strong> They look like the easy part. The best of the three models found 8 of 19 agreement dates and 6 of 17 effective dates. Expiration dates were a different story: the top model found every one.</p>
+<p><strong>2. Insurance.</strong> Out of 14 insurance passages, one model found 11 and another found 3. Which model you use makes that much difference.</p>
+<p><strong>3. Who owns the IP, and how much you have to buy.</strong> All three models found fewer than 60% of these passages. They also tend to be where the money and the arguments are.</p>
+<p><strong>4. "There's no such clause."</strong> On 244 questions where the clause was in the contract, the model that missed the fewest still came back with nothing on 31 of them. Treat a "no" as a hint, and check the clauses that matter to you yourself.</p>
+<p><strong>5. Clauses that aren't really there.</strong> On about 20% of the questions where the contract had no such clause, the top model reported one anyway. This one's easy: read the passage it quotes, and cross it out if it's something else.</p>
+<h2>What the models found, clause by clause</h2>
+<table>
+<thead><tr><th>Clause</th><th>Passages experts marked</th><th>Found by AI</th><th>Check it yourself?</th></tr></thead>
+<tbody>
+<tr><td>Contract title, parties, expiration date</td><td>—</td><td>100% (Sonnet)</td><td>A quick look is enough</td></tr>
+<tr><td>Audit rights</td><td>14</td><td>13 (Sonnet)</td><td>A quick look is enough</td></tr>
+<tr><td>Exclusivity</td><td>23</td><td>20 (Sonnet)</td><td>Yes, if it matters to the deal</td></tr>
+<tr><td>Change of control</td><td>20</td><td>17 (Sonnet)</td><td>Yes, if it matters to the deal</td></tr>
+<tr><td>Governing law</td><td>13</td><td>11 (Sonnet)</td><td>Yes, if it matters to the deal</td></tr>
+<tr><td>Insurance</td><td>14</td><td>3 to 11, depending on the model</td><td>Yes</td></tr>
+<tr><td>Agreement date</td><td>19</td><td>4 to 8, depending on the model</td><td>Yes</td></tr>
+<tr><td>Effective date</td><td>17</td><td>4 to 6, depending on the model</td><td>Yes</td></tr>
+</tbody>
+</table>
+<p>These come from our <a href="/blog/ai-first-pass-contracts/">public contract test</a>: 102 English-language commercial contracts, 840 questions, and three Claude models. The questions, scripts, and results are all public.</p>
+<h2>You don't need the most expensive model</h2>
+<p>If you review contracts every week, the price of the model matters. In our test, the mid-range model kept up with the most capable one.</p>
+<table>
+<thead><tr><th>Claude model</th><th>Passages found, out of 533</th><th>Found nothing, on 244 questions where the clause was there</th></tr></thead>
+<tbody>
+<tr><td>Opus 5.5, the most capable</td><td>413 (77%)</td><td>36</td></tr>
+<tr><td>Sonnet 5.5, mid-range</td><td>425 (80%)</td><td>31</td></tr>
+<tr><td>Haiku 5.5, the smallest and cheapest</td><td>374 (70%)</td><td>52</td></tr>
+</tbody>
+</table>
+<p>Start with a mid-range model, but read the insurance clauses yourself: it found only 3 of those 14 passages, while the smallest model found 11. Overall, the smallest one misses more, and it also flags more passages that aren't what you asked for, so plan on more checking.</p>
+<p>That extra checking is where storing the contracts first helped most. When the smallest model searched them in <a href="https://github.com/cortrix/cortrix">Cortrix</a> instead of reading the whole file, its false alarms dropped 28%, from 1,103 to 789, and we detected no difference in how many passages it found. On contracts over 100,000 characters, about 30 to 40 pages, it read 45% less text per question at the median. The mid-range model had 11% fewer false alarms and read 27% less. The most capable model came out about even. All of this is with the query settings listed in <a href="/blog/ai-first-pass-contracts/">the full test</a>.</p>
+<h2>When you keep coming back to the same contracts</h2>
+<p>For a contract of a few pages that you'll read once, let the AI read the whole thing. That's the simplest way, and it costs less.</p>
+<p>Customer contracts are different. You sign one, and then it comes back: before the renewal, before a price change, when the customer wants to add something, when a new account manager takes over. Uploading it again for every question gets old, and so does starting over each time you switch to a different AI. That's when it pays to store your contracts in Cortrix once, on your own server, and let the AI search them by meaning.</p>
+<p>It doesn't change how many clauses a model finds. It changes what the model reads, and what you can check:</p>
+<ul>
+<li><strong>You get the contract's own words.</strong> Every search returns the original passage, so you can go straight back to it.</li>
+<li><strong>You can switch models without uploading again.</strong> On all 840 questions, the first search gave three different models the same text, word for word.</li>
+<li><strong>A deleted contract can come back.</strong> Cortrix keeps a deleted document for 30 days by default, so you can restore it. With authentication turned on, you can also give the agent a key that can't restore documents or wipe them for good.</li>
+</ul>
+<p>One thing stays the same: the passages a search returns go to whichever model you use, so the confidentiality check at the top applies here too.</p>
+<h2>Try it on one contract</h2>
+<p>You'll need Docker and an AI agent that supports MCP, such as Claude Code or Cursor. Cortrix is open source, and the local setup doesn't need an API key.</p>
+<p><strong>1. Start Cortrix.</strong> Hand <a href="/docs/get-started/agent-quickstart/">this setup brief</a> to your agent, or follow the <a href="/docs/get-started/quickstart/">Quickstart</a> yourself. The first start downloads about 1.17 GB of models.</p>
+<p><strong>2. Store the contract.</strong> Save it as <code>contract.txt</code>, then upload it from your terminal. That way, the full text doesn't pass through the model.</p>
+<pre><code>curl -fsS -H 'Content-Type: application/json' \
+  -d '{"name": "contracts"}' \
+  http://127.0.0.1:8420/api/v1/namespaces
+
+curl -fsS -F 'file=@contract.txt' \
+  http://127.0.0.1:8420/api/v1/namespaces/contracts/documents</code></pre>
+<p>The local setup reads <code>.txt</code> and <code>.md</code> files. For PDF and Word, <a href="https://github.com/cortrix/cortrix/blob/main/deploy/QUICKSTART.md#scope">switch to the full profile</a>.</p>
+<p><strong>3. Connect your agent and ask.</strong> For Claude Code:</p>
+<pre><code>pip install cortrix-mcp
+claude mcp add cortrix \
+  --env CORTRIX_URL=http://127.0.0.1:8420 \
+  --env CORTRIX_NAMESPACE=contracts \
+  -- cortrix-mcp</code></pre>
+<p>Then ask: <em>Search Cortrix for this contract. Does it renew automatically? Who can end it early? Quote the exact wording for each.</em> Other clients are covered in the <a href="/docs/integrations/mcp/">MCP guide</a>.</p>
+<p>We ran both searches on a public 13-page supply agreement, and the right section came back first each time. If yours misses a clause, tell us which one in <a href="https://github.com/cortrix/cortrix/discussions/314">this GitHub discussion</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>Can I give a contract straight to AI for review?</h3>
+<p>Let AI do the first pass, but don't stop at its conclusion. On 840 public contract questions, the best model found 80% of the passages experts marked. Before you share the contract, check that its confidentiality terms allow it.</p>
+<h3>Which contract clauses does AI miss most often?</h3>
+<p>Dates and insurance. The best of three models found 8 of 19 agreement dates, and one model found only 3 of 14 insurance passages. All three found under 60% of IP ownership and minimum commitment clauses. If AI says a clause isn't there, treat that as a hint: on 244 questions where the clause was there, even the model that missed the fewest found nothing on 31.</p>
+<h3>Do I need the most expensive AI model to review a contract?</h3>
+<p>No. In our test, the mid-range model found 80% of the passages experts marked, and the most capable one found 77%. The smallest and cheapest found 70%, so leave more time for checking if you use it.</p>
+<h3>What is semantic storage?</h3>
+<p>Semantic storage organizes information together with its meaning, relationships, and source, so an application can find it by meaning and trace every result back to the passage it came from. See <a href="/semantic-storage/">What is semantic storage?</a></p>
+<h2>Read next</h2>
+<ul>
+<li><a href="/blog/ai-first-pass-contracts/">How we tested it: 840 questions, three models</a></li>
+<li><a href="/semantic-storage/">What is semantic storage?</a></li>
+<li><a href="/tutorials/first-calls-after-start/">Your first calls to Cortrix</a></li>
+</ul>
+<p>The contracts and expert labels come from CUAD, published by The Atticus Project under CC BY 4.0. This checklist isn't legal advice. For a contract that matters, talk to a lawyer.</p>
