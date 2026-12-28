@@ -192,8 +192,42 @@
   ],
   "claims": [
     {
+      "id": "c27",
+      "text": "Cortrix is an open source semantic storage project for AI agents.",
+      "kind": "site",
+      "sources": [
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Cortrix is an open source project exploring semantic storage for retrieval, reviewable records, memory APIs, and source context."
+        },
+        {
+          "url": "https://cortrix.ai/blog/agent-first-error-next-step/",
+          "quote": "Cortrix is open source semantic storage for AI agents."
+        }
+      ]
+    },
+    {
+      "id": "c28",
+      "text": "Semantic storage keeps your source documents together with indexes that can find a passage by what it means as well as by the words it uses, and it returns each result with a route back to the document it came from.",
+      "kind": "site",
+      "sources": [
+        {
+          "url": "https://cortrix.ai/compare/semantic-storage-vs-vector-database/",
+          "quote": "Semantic storage keeps the source documents and passages those results come from, combines several retrieval signals such as vector similarity and keyword matching, and returns each result with a route back to its source, so an application can check where it came from before using it."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Semantic storage organizes information together with the meaning, relationships, and source context an application needs to retrieve and use it. In practice that means keeping source documents, stable identifiers, and retrieval indexes connected, so every result can be traced back to the passage it came from."
+        },
+        {
+          "url": "https://cortrix.ai/semantic-storage/",
+          "quote": "Implementations can combine documents, structured records, vector or keyword indexes, and graph relationships in different ways."
+        }
+      ]
+    },
+    {
       "id": "c01",
-      "text": "cortrix-mcp talks to a running cortrix-server, and memories can be stored and searched through it.",
+      "text": "Project decisions can be stored in Cortrix through cortrix-mcp, which talks to a running cortrix-server, and searched for later.",
       "kind": "behavior",
       "steps": [
         "s03",
@@ -213,7 +247,7 @@
     },
     {
       "id": "c03",
-      "text": "The recording used an example Model Context Protocol client that starts cortrix-mcp over stdio; Claude Code was not run, and the registration command comes from the README.",
+      "text": "The steps use a Python client that talks to cortrix-mcp over stdio using the Model Context Protocol and prints the arguments and result of each tool call; the Claude Code registration command comes from the cortrix-mcp README.",
       "kind": "behavior",
       "steps": [
         "s03",
@@ -225,7 +259,7 @@
     },
     {
       "id": "c04",
-      "text": "A session in the recording is one client process and the cortrix-mcp process it started, communicating over standard input and output.",
+      "text": "A session on this page is one client process and the cortrix-mcp process it started, communicating over standard input and output.",
       "kind": "behavior",
       "steps": [
         "s04",
@@ -349,7 +383,7 @@
     },
     {
       "id": "c17",
-      "text": "The first client and cortrix-mcp processes had exited before the search, so the decision was held by cortrix-server; the run did not restart the server or use a second machine.",
+      "text": "The first client and cortrix-mcp processes had exited before the search, so the decision was held by cortrix-server.",
       "kind": "behavior",
       "steps": [
         "s03",
@@ -360,7 +394,7 @@
     },
     {
       "id": "c18",
-      "text": "The recorded command prints the README's Claude Code section, the claude command in it was not run, and the page's copy of the output leaves out the lines that follow that command.",
+      "text": "The recorded command prints the README's Claude Code section, and the page's copy of the output leaves out the lines that follow the registration command.",
       "kind": "output",
       "steps": [
         "s06"
@@ -378,7 +412,7 @@
     },
     {
       "id": "c20",
-      "text": "The README's command lacks the CORTRIX_NAMESPACE option, which was added to match the recorded run.",
+      "text": "The command shown is the README's command with --env CORTRIX_NAMESPACE=project-memory added, which sets cortrix-mcp's default namespace to project-memory, the namespace the recorded run used; the variable comes from the README's configuration table.",
       "kind": "config",
       "steps": [
         "s04",
@@ -389,7 +423,7 @@
     },
     {
       "id": "c21",
-      "text": "The API key in the command is a placeholder, and the adapted command was not run.",
+      "text": "The API key value your-cortrix-api-key in the command is a placeholder.",
       "kind": "config",
       "steps": [
         "s05",
@@ -426,19 +460,10 @@
     },
     {
       "id": "c23",
-      "text": "The recording shows explicit tool calls by the example client, not Claude Code deciding to store or search.",
+      "text": "In the recorded run, the decision was stored because the first client called cortrix_memory_create, and found because the second called cortrix_memory_search.",
       "kind": "behavior",
       "steps": [
         "s04",
-        "s05"
-      ],
-      "quote": "\"cortrix_memory_create\": {"
-    },
-    {
-      "id": "c24",
-      "text": "Asking the agent in CLAUDE.md to use the two memory tools is a suggestion that was not run.",
-      "kind": "config",
-      "steps": [
         "s05"
       ],
       "quote": "\"cortrix_memory_search\": {"

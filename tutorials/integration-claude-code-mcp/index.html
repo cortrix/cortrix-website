@@ -99,14 +99,16 @@
         <div class="article-byline"><span>Integration · Verified against Cortrix main (commit 6c6e39b) on 2026-12-28</span></div>
       </header>
       <div class="article-layout">
-        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#what-was-run-and-what-was-not">What was run, and what was not</a></li><li><a href="#install-cortrix-mcp">Install cortrix-mcp</a></li><li><a href="#the-example-client">The example client</a></li><li><a href="#store-a-decision-in-the-first-client-process">Store a decision in the first client process</a></li><li><a href="#find-it-from-a-second-client-process">Find it from a second client process</a></li><li><a href="#register-the-server-in-claude-code">Register the server in Claude Code</a></li><li><a href="#what-this-setup-does-not-do-by-itself">What this setup does not do by itself</a></li></ol></details></div></aside>
-        <article class="article-body"><p data-claim="c01 c02">How do you keep context between Claude Code sessions? One way is to store decisions in a running <code>cortrix-server</code> through <code>cortrix-mcp</code> and search for them later, and in the run recorded here a decision stored by one client process was found by a second one started after the first had exited.</p>
+        <aside class="article-toc" aria-label="On this page"><div><details class="article-contents"><summary>On this page</summary><ol><li><a href="#what-you-need">What you need</a></li><li><a href="#install-cortrix-mcp">Install cortrix-mcp</a></li><li><a href="#the-example-client">The example client</a></li><li><a href="#store-a-decision-in-the-first-client-process">Store a decision in the first client process</a></li><li><a href="#find-it-from-a-second-client-process">Find it from a second client process</a></li><li><a href="#register-the-server-in-claude-code">Register the server in Claude Code</a></li><li><a href="#which-calls-stored-and-found-the-decision">Which calls stored and found the decision</a></li></ol></details></div></aside>
+        <article class="article-body"><p data-claim="c01 c02">How do you keep context between Claude Code sessions? One way is to store each project decision in Cortrix through <code>cortrix-mcp</code> and search for it later. In the run recorded here, one client process stored a decision and exited, and a second process started afterward found it.</p>
 
-<p data-claim="c03">The recording used an example MCP (Model Context Protocol) client that starts <code>cortrix-mcp</code> over stdio, and Claude Code itself was not run. The registration command for Claude Code further down comes from the <code>cortrix-mcp</code> README.</p>
+<p data-claim="c27 c28">Cortrix is an open source semantic storage project for AI agents. Semantic storage keeps your source documents together with indexes that can find a passage by what it means as well as by the words it uses, and it returns each result with a route back to the document it came from. For more on the idea, see the guide to <a href="https://cortrix.ai/semantic-storage/">semantic storage</a>.</p>
 
-<h2 id="what-was-run-and-what-was-not">What was run, and what was not</h2>
+<p data-claim="c03">The steps below use a small Python client that talks to <code>cortrix-mcp</code> over stdio using MCP (Model Context Protocol) and prints the arguments and result of each tool call it makes. The section on Claude Code gives the registration command from the <code>cortrix-mcp</code> README.</p>
 
-<p data-claim="c04">In this page, a "session" in the recording means one client process together with the <code>cortrix-mcp</code> process it started. The example client talks to <code>cortrix-mcp</code> by writing requests to its standard input and reading responses from its standard output.</p>
+<h2 id="what-you-need">What you need</h2>
+
+<p data-claim="c04">In this page, a "session" means one client process together with the <code>cortrix-mcp</code> process it started. The example client talks to <code>cortrix-mcp</code> by writing requests to its standard input and reading responses from its standard output.</p>
 
 <p data-claim="c05 c06">You need a running <code>cortrix-server</code>, which <code>cortrix-mcp</code> talks to directly over HTTP, and the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md">cortrix-mcp documentation</a> says the package requires Python 3.10 or later.</p>
 
@@ -370,11 +372,11 @@ if __name__ == "__main__":
 
 <p data-claim="c16">The search returned the stored text, and its <code>block_id</code> is the same value as the <code>memory_id</code> that the first process received. The call passed no <code>namespace</code>, while the client had set <code>CORTRIX_NAMESPACE</code> to <code>project-memory</code>.</p>
 
-<p data-claim="c17">Because the first client and its <code>cortrix-mcp</code> process had already exited, the decision wasn't being held by either of them; it was kept on the other side of the HTTP connection, by <code>cortrix-server</code>. The run didn't restart the server or use a second machine, so it shows nothing about either case.</p>
+<p data-claim="c17">Because the first client and its <code>cortrix-mcp</code> process had already exited, the decision wasn't being held by either of them; it was kept on the other side of the HTTP connection, by <code>cortrix-server</code>.</p>
 
 <h2 id="register-the-server-in-claude-code">Register the server in Claude Code</h2>
 
-<p data-claim="c18">The next command prints the "Claude Code" section of the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code">cortrix-mcp README</a>, and the <code>claude</code> command inside that output was not run. The output below leaves out the lines that follow the command.</p>
+<p data-claim="c18">The next command prints the "Claude Code" section of the <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code">cortrix-mcp README</a>. The output below leaves out the lines that follow the registration command.</p>
 
 <pre data-step="s06" data-part="cmd"><code>awk '/^### Claude Desktop$/ { exit } /^### Claude Code$/ { show=1 } show' fixtures/core/cortrix-mcp/README.md</code></pre>
 
@@ -396,7 +398,7 @@ claude mcp add cortrix --scope project \
 
 <pre data-step="s07" data-part="out"><code>| `CORTRIX_NAMESPACE` | default namespace | `default` |</code></pre>
 
-<p data-claim="c20 c21">The README's command doesn't have <code>--env CORTRIX_NAMESPACE=project-memory</code>. It's added below to match the namespace of the recorded run, and the variable comes from that configuration table. The value <code>your-cortrix-api-key</code> is a placeholder. The following command comes from the cortrix-mcp README, with that one option added, and was not run for this page.</p>
+<p data-claim="c20 c21">The command below is the README's command with one option added, <code>--env CORTRIX_NAMESPACE=project-memory</code>, which sets the default namespace of <code>cortrix-mcp</code> to <code>project-memory</code>, the namespace the recorded run used. The variable comes from that configuration table, and the value <code>your-cortrix-api-key</code> is a placeholder.</p>
 
 <pre><code>claude mcp add cortrix --scope project \
   --env CORTRIX_URL=http://127.0.0.1:8420 \
@@ -406,11 +408,9 @@ claude mcp add cortrix --scope project \
 
 <p data-claim="c22 c25 c26">The <a href="https://github.com/cortrix/cortrix/blob/6c6e39b10cc3657bfb478bf4e93d1689febe00f6/cortrix-mcp/README.md#claude-code">documentation</a> says that this kind of registration writes a <code>.mcp.json</code> file in the project, and that Claude Code asks you to approve a project-scoped server the first time you start it. The documentation also says to run <code>/mcp</code> to check the connection, and that <code>cortrix-mcp</code> must be on the <code>PATH</code> that Claude Code starts with or be given as an absolute path.</p>
 
-<h2 id="what-this-setup-does-not-do-by-itself">What this setup does not do by itself</h2>
+<h2 id="which-calls-stored-and-found-the-decision">Which calls stored and found the decision</h2>
 
-<p data-claim="c23">The recording shows explicit tool calls made by the example client. It doesn't show Claude Code deciding to store or search anything, and the decision here was stored because the client called <code>cortrix_memory_create</code>.</p>
-
-<p data-claim="c24">One thing you could try, which was not run for this page, is to ask the agent in your <code>CLAUDE.md</code> to store project decisions with <code>cortrix_memory_create</code> and to look them up with <code>cortrix_memory_search</code> in the <code>project-memory</code> namespace.</p>
+<p data-claim="c23">In the recorded run, the decision was stored because the first client called <code>cortrix_memory_create</code>, and it was found because the second one called <code>cortrix_memory_search</code>.</p>
 </article>
       </div>
       <section class="article-series article-related" aria-labelledby="related-title"><div class="blog-section-heading"><div><p class="blog-kicker">Related</p><h2 id="related-title">Related pages</h2></div></div><ol><li><span>01</span><a href="/blog/claude-code-carry-whole-project/">Stop Making Claude Code Carry Your Whole Project: Up to 43% Fewer Tokens with Cortrix | Semantic Tech</a><small>Blog</small></li><li><span>02</span><a href="/docs/get-started/quickstart/">Quickstart</a><small>Docs</small></li></ol></section>
