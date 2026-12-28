@@ -19,6 +19,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2026-12-28",
+    "slug": "semantic-tech-insights-2026-w52",
+    "title": "Cortrix Semantic Tech Insights: Where Does a Sentence Go After You Say It to an Agent?",
+    "description": "Every sentence you say to an agent leaves copies behind. A look at who decides how long they stay, whose data a query can see, and what a delete really removes.",
+    "topic": "Agent memory",
+    "bodyFile": "semantic-tech-insights-2026-w52.html",
+    "readMinutes": 8,
+    "image": "/assets/blog/semantic-tech-insights-2026-w52/S02-official-cover-en.png",
+    "imageAlt": "Cover image: Semantic Tech Insights, 2026.12.28, with the Cortrix Semantic icon at top left, the title \"Where Does a Sentence Go After You Say It to an Agent?\", and on the right a stack of thin lines with an arrow pointing to three solid bars",
+    "sourceKind": "Public references",
+    "sourceLabel": "Anthropic: Claude Opus 5.6 and data retention",
+    "sourceDescription": "Every item in this roundup links to its public release notes, blog post, or paper in the references.",
+    "sourceUrl": "https://claude.com/changelog/claude-opus-5-6-data-retention"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2026-12-25",
     "slug": "four-months-later-benchmark",
     "title": "Benchmark | Four Months Later, Cortrix Ranks More Accurately",
