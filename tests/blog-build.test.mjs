@@ -50,6 +50,7 @@ async function fixture(run, { paperCount = 1 } = {}) {
       .filter(post => (post.kind ?? 'paper') === 'paper')
       .slice(0, paperCount);
     await writeFile(path.join(dir, 'content/blog/posts.json'), JSON.stringify(posts));
+    await writeFile(path.join(dir, 'content/blog/topics.json'), '[]');
     for (const [index, post] of posts.entries()) {
       const heading = index === 0 ? '<h2 id="stable-mechanism">Mechanism</h2>' : '<h2>Mechanism</h2>';
       await writeFile(path.join(dir, 'content/blog', post.bodyFile), `<p>Test article.</p>${heading}<p>Explanation.</p>`);
@@ -241,5 +242,76 @@ test('llms.txt version line is set to the build date and ignored by check', asyn
     await writeFile(llmsPath, built.replace(`Document version: ${today}`, 'Document version: 2020-01-01'));
     assert.match(build('--check'), /current/);
     assert.match(await readFile(llmsPath, 'utf8'), /Document version: 2020-01-01/);
+  });
+});
+
+async function addTopic(dir, topic) {
+  await writeFile(path.join(dir, 'content/blog/topics.json'), JSON.stringify([topic]));
+  await writeFile(path.join(dir, 'content/blog', topic.bodyFile), '<h2>About this topic</h2><p>Topic details.</p>');
+}
+
+function topicFor(posts, articles) {
+  return {
+    slug: 'example-topic',
+    topic: posts[0].topic,
+    title: 'Example topic page',
+    description: 'A topic page that groups related articles.',
+    listHeading: 'Pick an article',
+    bodyFile: 'example-topic.html',
+    keptUpToDate: true,
+    articles,
+  };
+}
+
+test('topic pages list articles in the given order and are linked from the Blog', async () => {
+  await fixture(async ({ dir, posts, build }) => {
+    const own = posts.filter(post => post.topic === posts[0].topic).map(post => post.slug);
+    const other = posts.find(post => post.topic !== posts[0].topic);
+    const articles = [other.slug, ...own.reverse()];
+    await addTopic(dir, topicFor(posts, articles));
+    build();
+
+    const read = file => readFile(path.join(dir, file), 'utf8');
+    const page = await read('blog/topics/example-topic/index.html');
+    const positions = articles.map(slug => page.indexOf(`<h3><a href="/blog/${slug}/">`));
+    assert.ok(positions.every((position, index) => position > (positions[index - 1] ?? 0)));
+    assert.match(page, /"@type": "CollectionPage"/);
+    assert.match(page, /<link rel="canonical" href="https:\/\/cortrix.ai\/blog\/topics\/example-topic\/">/);
+    assert.match(page, /Topic details\./);
+
+    const breadcrumb = '<li><a href="/blog/topics/example-topic/">';
+    assert.ok((await read(`blog/${posts[0].slug}/index.html`)).includes(breadcrumb));
+    assert.ok(!(await read(`blog/${other.slug}/index.html`)).includes(breadcrumb));
+
+    const index = await read('blog/index.html');
+    assert.ok(index.indexOf('Kept up to date') < index.indexOf('id="library-title"'));
+    for (const file of ['blog/index.html', 'sitemap.xml', 'llms.txt']) assert.match(await read(file), /\/blog\/topics\/example-topic\//);
+    assert.doesNotMatch(await read('blog/rss.xml'), /\/blog\/topics\//);
+    assert.match(build('--check'), /current/);
+  }, { paperCount: 5 });
+});
+
+test('topic pages reject articles that are missing, unpublished, or left out', async () => {
+  await fixture(async ({ dir, posts, build }) => {
+    await addReviewCandidate(dir, posts);
+    for (const [articles, expected] of [
+      [[], /at least one article/],
+      [[posts[0].slug, 'no-such-article'], /unpublished or unknown articles: no-such-article/],
+      [[posts[0].slug, reviewCandidate.slug], /unpublished or unknown articles: review-candidate/],
+      [[posts.find(post => post.topic !== posts[0].topic).slug], /articles is missing/],
+    ]) {
+      await addTopic(dir, topicFor(posts, articles));
+      assert.throws(() => build(), expected);
+    }
+    await assert.rejects(readFile(path.join(dir, 'blog/index.html')), { code: 'ENOENT' });
+  }, { paperCount: 5 });
+});
+
+test('a topic page that is no longer listed needs an explicit decision', async () => {
+  await fixture(async ({ dir, posts, build }) => {
+    await addTopic(dir, topicFor(posts, [posts[0].slug]));
+    build();
+    await writeFile(path.join(dir, 'content/blog/topics.json'), '[]');
+    assert.throws(() => build(), /explicit removal or redirect decision: topics\/example-topic/);
   });
 });

@@ -154,6 +154,15 @@ if featured_releases:
     require(blog_index.index('id="latest-release"') < blog_index.index("Start here"), "Latest release must precede Start here")
     require(blog_index.index("/blog/" + featured_releases[0]["slug"] + "/") < blog_index.index("Start here"), "Featured release card is not before Start here")
 
+topics = json.loads((ROOT / "content/blog/topics.json").read_text())
+topic_pages = {file.parent.name for file in pages if file.parent.parent == (ROOT / "blog/topics").resolve()}
+require(topic_pages == {topic["slug"] for topic in topics}, "Topic pages differ from topics.json")
+for topic in topics:
+    topic_page = pages.get((ROOT / "blog/topics" / topic["slug"] / "index.html").resolve())
+    if topic_page:
+        for slug in topic["articles"]:
+            require(f"/blog/{slug}/" in topic_page.links, f"{topic['slug']}: topic page does not link to {slug}")
+
 article_pages = [file for file in pages if file.parent.parent == (ROOT / "blog").resolve()]
 require(len(article_pages) == len(posts), "Generated Blog article page count differs from post count")
 for post in posts:
