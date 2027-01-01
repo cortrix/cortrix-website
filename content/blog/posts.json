@@ -2,6 +2,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2027-01-01",
+    "slug": "first-stranger",
+    "title": "Every Open Source Project Is Waiting for Its First Stranger",
+    "description": "Cortrix went public in July 2026. A New Year thank-you to the people who sent code, questions, ideas, and 109 stars, and to Model-Cheater, already building on it.",
+    "topic": "Inside Cortrix",
+    "bodyFile": "first-stranger.html",
+    "readMinutes": 7,
+    "image": "/assets/blog/first-stranger/cover-en.png",
+    "imageAlt": "Article cover: Every open source project is waiting for its first stranger, with 109 GitHub stars stacked by week",
+    "sourceKind": "Public evidence",
+    "sourceLabel": "Cortrix on GitHub",
+    "sourceDescription": "The repository, with the pull requests, issues, and releases mentioned in this post.",
+    "sourceUrl": "https://github.com/cortrix/cortrix"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2026-12-28",
     "slug": "semantic-tech-insights-2026-w52",
     "title": "Cortrix Semantic Tech Insights: Where Does a Sentence Go After You Say It to an Agent?",
