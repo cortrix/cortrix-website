@@ -131,6 +131,7 @@ The RC2 release article separately reports the July-to-August cross-encoder comp
 
 - Blog index: https://cortrix.ai/blog/
 - RSS feed: https://cortrix.ai/blog/rss.xml
+- Topic: Checklists for giving work to AI — https://cortrix.ai/blog/topics/checklists/ — What to do before you hand a job to AI, and where to look again when the answer comes back. Built from tests we ran and problems we hit ourselves.
 - Release update: Cortrix RC2: 24.4% higher FiQA recall, with Apache 2.0 — https://cortrix.ai/blog/cortrix-rc2-release/ — source release: https://github.com/cortrix/cortrix/releases/tag/v1.0.0-rc.2 — benchmark evidence: https://github.com/cortrix/cortrix-benchmarks/releases/tag/cortrix-v1.0.0-rc.2-evidence-v1
 - Inside Cortrix: What should you check before giving a contract to AI? — https://cortrix.ai/blog/contract-checklist-before-ai/ — public evidence: CUAD reproduction package, https://github.com/cortrix/cortrix-benchmarks/tree/main/benchmarks/cuad-clause-finding
 - Inside Cortrix: Every Open Source Project Is Waiting for Its First Stranger — https://cortrix.ai/blog/first-stranger/ — public evidence: Cortrix on GitHub, https://github.com/cortrix/cortrix

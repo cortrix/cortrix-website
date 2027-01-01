@@ -6,7 +6,10 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, '..');
 const contentDirectory = path.join(projectRoot, 'content', 'blog');
 const postsPath = path.join(contentDirectory, 'posts.json');
+const topicsPath = path.join(contentDirectory, 'topics.json');
 const blogDirectory = path.join(projectRoot, 'blog');
+const topicsDirectory = path.join(blogDirectory, 'topics');
+const maxTopics = 6;
 const headerPath = path.join(projectRoot, 'components', 'site-header.html');
 const sitemapPath = path.join(projectRoot, 'sitemap.xml');
 const llmsPath = path.join(projectRoot, 'llms.txt');
@@ -176,6 +179,7 @@ function validatePosts(rawPosts) {
         && Date.parse(rawPost.updatedAt) < Date.parse(rawPost.publishedAt)) {
       throw new Error(`posts.json[${index}].updatedAt cannot precede publishedAt`);
     }
+    if (rawPost.slug === 'topics') throw new Error(`posts.json[${index}].slug is reserved for topic pages`);
     if (slugs.has(rawPost.slug)) throw new Error(`Duplicate slug: ${rawPost.slug}`);
     if (titles.has(rawPost.title)) throw new Error(`Duplicate title: ${rawPost.title}`);
     slugs.add(rawPost.slug);
@@ -198,6 +202,49 @@ function validatePosts(rawPosts) {
     if (index === 0 && featuredCount > 1) throw new Error('Only one Blog post may be featured');
     return post;
   });
+}
+
+function validateTopics(rawTopics, posts) {
+  if (!Array.isArray(rawTopics)) throw new Error('topics.json must contain an array');
+  if (rawTopics.length > maxTopics) {
+    throw new Error(`topics.json lists ${rawTopics.length} topics; merge an existing topic to stay within ${maxTopics}`);
+  }
+  const published = new Map(posts.filter(post => post.visibility === 'published').map(post => [post.slug, post]));
+  const slugs = new Set();
+  const names = new Set();
+  return rawTopics.map((topic, index) => {
+    const location = `topics.json[${index}]`;
+    for (const field of ['slug', 'topic', 'title', 'description', 'listHeading', 'bodyFile']) {
+      if (typeof topic?.[field] !== 'string' || topic[field].trim() === '') {
+        throw new Error(`${location}.${field} must be a non-empty string`);
+      }
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic.slug)) throw new Error(`${location}.slug must be a lowercase URL slug`);
+    if (slugs.has(topic.slug) || names.has(topic.topic)) throw new Error(`Duplicate topic: ${topic.slug}`);
+    slugs.add(topic.slug);
+    names.add(topic.topic);
+    if (path.isAbsolute(topic.bodyFile)
+        || path.normalize(topic.bodyFile).startsWith('..')
+        || !topic.bodyFile.endsWith('.html')) {
+      throw new Error(`${location}.bodyFile must be a safe relative .html path`);
+    }
+    if (topic.keptUpToDate !== undefined && typeof topic.keptUpToDate !== 'boolean') {
+      throw new Error(`${location}.keptUpToDate must be a boolean`);
+    }
+    if (!Array.isArray(topic.articles) || topic.articles.length === 0) {
+      throw new Error(`${location}.articles must list at least one article`);
+    }
+    if (new Set(topic.articles).size !== topic.articles.length) throw new Error(`${location}.articles contains a duplicate`);
+    const unknown = topic.articles.filter(slug => !published.has(slug));
+    if (unknown.length) throw new Error(`${location}.articles lists unpublished or unknown articles: ${unknown.join(', ')}`);
+    const unlisted = [...published.values()].filter(post => post.topic === topic.topic && !topic.articles.includes(post.slug));
+    if (unlisted.length) throw new Error(`${location}.articles is missing: ${unlisted.map(post => post.slug).join(', ')}`);
+    return { ...topic, posts: topic.articles.map(slug => published.get(slug)) };
+  });
+}
+
+function topicPath(topic) {
+  return `/blog/topics/${topic.slug}/`;
 }
 
 function addHeadingIds(body) {
@@ -300,7 +347,85 @@ function renderFooter() {
   </footer>`;
 }
 
-function renderIndex(posts, header) {
+function renderTopicPage(topic, header) {
+  const url = `${siteUrl}${topicPath(topic)}`;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#topic`,
+        name: topic.title,
+        description: topic.description,
+        url,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'Blog', name: 'Cortrix Blog', url: `${siteUrl}/blog/` },
+        publisher: { '@type': 'Organization', name: 'Cortrix', url: siteUrl },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: topic.posts.map((post, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: post.title,
+            url: `${siteUrl}/blog/${post.slug}/`,
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog/` },
+          { '@type': 'ListItem', position: 3, name: topic.topic, item: url },
+        ],
+      },
+    ],
+  };
+
+  return `<!DOCTYPE html>
+<!-- generated:blog-page -->
+<html lang="en">
+<head>${renderMeta({ title: `${topic.title} — Cortrix Blog`, description: topic.description, url, structuredData })}
+</head>
+<body class="blog-page article-page topic-page">
+  <a class="blog-skip-link" href="#main-content">Skip to content</a>
+  ${renderHeader(header)}
+  <main id="main-content">
+    <div class="article-shell container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">${escapeHtml(topic.topic)}</li></ol></nav>
+      <header class="article-header">
+        <p class="blog-kicker">${escapeHtml(topic.topic)}</p>
+        <h1>${escapeHtml(topic.title)}</h1>
+        <p class="article-deck">${escapeHtml(topic.description)}</p>
+      </header>
+      <section class="topic-list" aria-labelledby="topic-list-title">
+        <h2 id="topic-list-title">${escapeHtml(topic.listHeading)}</h2>
+        <div class="blog-card-grid">
+        ${topic.posts.map(post => renderCard(post)).join('\n        ')}
+        </div>
+      </section>
+      <div class="article-body topic-about">${addHeadingIds(topic.body).html}</div>
+    </div>
+  </main>
+  ${renderFooter()}
+  <script src="/script.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0545af22e4f4479aa9be3ea3d7c750d3"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+`;
+}
+
+function renderKeptUpToDate(topics) {
+  return topics.filter(topic => topic.keptUpToDate).map(topic => `
+    <section class="blog-kept container" aria-labelledby="kept-${topic.slug}-title">
+      <div class="blog-section-heading"><div><p class="blog-kicker">Kept up to date</p><h2 id="kept-${topic.slug}-title">${escapeHtml(topic.title)}</h2></div><p>We update these pages when we learn something new. <a href="${topicPath(topic)}">See all ${escapeHtml(topic.topic.toLowerCase())} <span aria-hidden="true">→</span></a></p></div>
+      <div class="blog-card-grid">
+        ${topic.posts.map(post => renderCard(post)).join('\n        ')}
+      </div>
+    </section>`).join('');
+}
+
+function renderIndex(posts, topicPages, header) {
   const publishedPosts = posts.filter(post => post.visibility === 'published');
   const papers = publishedPosts.filter(post => post.kind === 'paper');
   const latestRelease = publishedPosts.find(post => post.kind === 'release' && post.featured)
@@ -362,7 +487,7 @@ ${featuredPaper ? `
     <section class="blog-feature container" aria-labelledby="featured-title">
       <div class="blog-section-heading"><div><p class="blog-kicker">Start here</p><h2 id="featured-title">Start with DBpedia</h2></div><p>New to the series? Begin with the question of how knowledge gets a stable identity.</p></div>
       ${renderCard(featuredPaper, true)}
-    </section>` : ''}
+    </section>` : ''}${renderKeptUpToDate(topicPages)}
     <section class="blog-library container" aria-labelledby="library-title">
       <div class="blog-section-heading"><div><p class="blog-kicker">Browse the Blog</p><h2 id="library-title">All articles</h2></div><p>Read in order, or pick the topic that interests you.</p></div>
       <div class="blog-filters" role="group" aria-label="Filter articles by topic">
@@ -397,7 +522,8 @@ function formatShortDate(value) {
   }).format(new Date(value)).replace(/^Sep\b/, 'Sept');
 }
 
-function renderArticle(post, posts, body, header) {
+function renderArticle(post, posts, topicPages, body, header) {
+  const topicPage = topicPages.find(topic => topic.topic === post.topic);
   const papers = posts.filter(item => item.kind === 'paper');
   const paperIndex = papers.indexOf(post);
   const previous = paperIndex >= 0 ? papers[paperIndex - 1] : undefined;
@@ -449,7 +575,8 @@ function renderArticle(post, posts, body, header) {
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
           { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog/` },
-          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+          ...(topicPage ? [{ '@type': 'ListItem', position: 3, name: topicPage.topic, item: `${siteUrl}${topicPath(topicPage)}` }] : []),
+          { '@type': 'ListItem', position: topicPage ? 4 : 3, name: post.title, item: url },
         ],
       },
     ],
@@ -463,7 +590,7 @@ function renderArticle(post, posts, body, header) {
   const isReview = post.visibility === 'review';
   const articleSourceKind = post.sourceKind ?? 'Scenario source';
   const articleSourceDescription = post.sourceDescription ?? 'A public, version-pinned scenario records the synthetic documents, comparison contract, and responsibility boundary used in this article.';
-  const breadcrumbLabel = isRelease ? post.releaseTag : isReview ? 'Review candidate' : isArticle ? 'Inside Cortrix' : `Note ${String(post.seriesOrder).padStart(2, '0')}`;
+  const breadcrumbLabel = topicPage ? post.title : isRelease ? post.releaseTag : isReview ? 'Review candidate' : isArticle ? 'Inside Cortrix' : `Note ${String(post.seriesOrder).padStart(2, '0')}`;
   const kicker = isRelease
     ? `Release update · ${escapeHtml(post.topic)}`
     : isReview
@@ -504,7 +631,7 @@ function renderArticle(post, posts, body, header) {
   ${renderHeader(header)}
   <main id="main-content">
     <div class="article-shell container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">${escapeHtml(breadcrumbLabel)}</li></ol></nav>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog/">Blog</a></li>${topicPage ? `<li><a href="${topicPath(topicPage)}">${escapeHtml(topicPage.topic)}</a></li>` : ''}<li aria-current="page">${escapeHtml(breadcrumbLabel)}</li></ol></nav>
       <header class="article-header">
         <p class="blog-kicker">${kicker}</p>
         <h1>${escapeHtml(post.title)}</h1>
@@ -576,12 +703,12 @@ function replaceGeneratedSection(source, renderedSection, location) {
   return `${source.trimEnd()}\n\n${renderedSection}\n`;
 }
 
-function renderSitemapSection(posts) {
-  const urls = [`${siteUrl}/blog/`, `${siteUrl}/blog/rss.xml`, ...posts.filter(post => post.visibility === 'published').map(post => `${siteUrl}/blog/${post.slug}/`)];
+function renderSitemapSection(posts, topicPages) {
+  const urls = [`${siteUrl}/blog/`, `${siteUrl}/blog/rss.xml`, ...topicPages.map(topic => `${siteUrl}${topicPath(topic)}`), ...posts.filter(post => post.visibility === 'published').map(post => `${siteUrl}/blog/${post.slug}/`)];
   return `${startMarker}\n${urls.map(url => `  <url><loc>${url}</loc></url>`).join('\n')}\n  ${endMarker}`;
 }
 
-function renderLlmsSection(posts) {
+function renderLlmsSection(posts, topicPages) {
   const releases = posts.filter(post => post.kind === 'release' && post.visibility === 'published');
   const papers = posts.filter(post => post.kind === 'paper' && post.visibility === 'published');
   const articles = posts.filter(post => post.kind === 'article' && post.visibility === 'published');
@@ -590,7 +717,7 @@ function renderLlmsSection(posts) {
 
 - Blog index: ${siteUrl}/blog/
 - RSS feed: ${siteUrl}/blog/rss.xml
-${releases.map(post => `- Release update: ${post.title} — ${siteUrl}/blog/${post.slug}/ — source release: ${post.releaseUrl} — benchmark evidence: ${post.evidenceUrl}`).join('\n')}
+${topicPages.map(topic => `- Topic: ${topic.title} — ${siteUrl}${topicPath(topic)} — ${topic.description}\n`).join('')}${releases.map(post => `- Release update: ${post.title} — ${siteUrl}/blog/${post.slug}/ — source release: ${post.releaseUrl} — benchmark evidence: ${post.evidenceUrl}`).join('\n')}
 ${articles.map(post => `- Inside Cortrix: ${post.title} — ${siteUrl}/blog/${post.slug}/ — ${(post.sourceKind ?? 'Scenario source').toLowerCase()}: ${post.sourceLabel}, ${post.sourceUrl}`).join('\n')}
 ${papers.map(post => `- Research Note ${String(post.seriesOrder).padStart(2, '0')}: ${post.title} — ${siteUrl}/blog/${post.slug}/ — source paper: ${post.paperTitle} (${post.paperYear}), ${post.paperUrl}`).join('\n')}
 
@@ -621,20 +748,35 @@ const postsWithBodies = await Promise.all(posts.map(async post => ({
   ...post,
   body: await readFile(path.resolve(contentDirectory, post.bodyFile), 'utf8'),
 })));
-const expectedDirectories = new Set(posts.map(post => post.slug));
-try {
-  const entries = await readdir(blogDirectory, { withFileTypes: true });
-  const unexpected = entries.filter(entry => entry.isDirectory() && !expectedDirectories.has(entry.name));
-  if (unexpected.length) {
-    throw new Error('Unlisted Blog directories require an explicit removal or redirect decision: ' + unexpected.map(entry => entry.name).join(', '));
+const topicPages = await Promise.all(validateTopics(JSON.parse(await readFile(topicsPath, 'utf8')), posts).map(async topic => ({
+  ...topic,
+  body: await readFile(path.resolve(contentDirectory, topic.bodyFile), 'utf8'),
+})));
+
+async function findUnlistedDirectories(directory, expected) {
+  try {
+    const entries = await readdir(directory, { withFileTypes: true });
+    return entries
+      .filter(entry => entry.isDirectory() && !expected.has(entry.name))
+      .map(entry => path.relative(blogDirectory, path.join(directory, entry.name)));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return [];
   }
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
+}
+
+const unlistedDirectories = [
+  ...await findUnlistedDirectories(blogDirectory, new Set([...posts.map(post => post.slug), 'topics'])),
+  ...await findUnlistedDirectories(topicsDirectory, new Set(topicPages.map(topic => topic.slug))),
+];
+if (unlistedDirectories.length) {
+  throw new Error('Unlisted Blog directories require an explicit removal or redirect decision: ' + unlistedDirectories.join(', '));
 }
 
 for (const file of [
   path.join(blogDirectory, 'index.html'),
   ...posts.map(post => path.join(blogDirectory, post.slug, 'index.html')),
+  ...topicPages.map(topic => path.join(topicsDirectory, topic.slug, 'index.html')),
 ]) {
   try {
     const existing = await readFile(file, 'utf8');
@@ -648,22 +790,25 @@ for (const file of [
 
 const staleFiles = [];
 
-await writeOrCheck(path.join(blogDirectory, 'index.html'), renderIndex(postsWithBodies, header), staleFiles);
+await writeOrCheck(path.join(blogDirectory, 'index.html'), renderIndex(postsWithBodies, topicPages, header), staleFiles);
 for (const post of postsWithBodies) {
   await writeOrCheck(
     path.join(blogDirectory, post.slug, 'index.html'),
-    renderArticle(post, postsWithBodies, post.body, header),
+    renderArticle(post, postsWithBodies, topicPages, post.body, header),
     staleFiles,
   );
+}
+for (const topic of topicPages) {
+  await writeOrCheck(path.join(topicsDirectory, topic.slug, 'index.html'), renderTopicPage(topic, header), staleFiles);
 }
 await writeOrCheck(path.join(blogDirectory, 'rss.xml'), renderRss(postsWithBodies.filter(post => post.visibility === 'published')), staleFiles);
 
 const sitemap = await readFile(sitemapPath, 'utf8');
-await writeOrCheck(sitemapPath, replaceGeneratedSection(sitemap, renderSitemapSection(posts), 'sitemap.xml'), staleFiles);
+await writeOrCheck(sitemapPath, replaceGeneratedSection(sitemap, renderSitemapSection(posts, topicPages), 'sitemap.xml'), staleFiles);
 const llms = await readFile(llmsPath, 'utf8');
 const versionLine = /^Document version: .*$/m;
 const today = new Date().toISOString().slice(0, 10);
-let llmsContent = replaceGeneratedSection(llms, renderLlmsSection(posts), 'llms.txt');
+let llmsContent = replaceGeneratedSection(llms, renderLlmsSection(posts, topicPages), 'llms.txt');
 if (checkOnly) {
   // The version line changes daily; compare as if the existing date were current.
   const existingDate = versionLine.exec(llms)?.[0];
@@ -680,5 +825,5 @@ if (checkOnly && staleFiles.length > 0) {
 } else if (checkOnly) {
   console.log(`Blog output is current for ${posts.length} post(s).`);
 } else {
-  console.log(`Built ${posts.length} Blog post(s), the index, RSS, sitemap, and llms.txt.`);
+  console.log(`Built ${posts.length} Blog post(s), ${topicPages.length} topic page(s), the index, RSS, sitemap, and llms.txt.`);
 }

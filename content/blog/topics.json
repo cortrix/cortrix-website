@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "checklists",
+    "topic": "Checklists",
+    "title": "Checklists for giving work to AI",
+    "description": "What to do before you hand a job to AI, and where to look again when the answer comes back. Built from tests we ran and problems we hit ourselves.",
+    "listHeading": "Pick the job you have",
+    "bodyFile": "topics/checklists.html",
+    "keptUpToDate": true,
+    "articles": ["contract-checklist-before-ai"]
+  }
+]

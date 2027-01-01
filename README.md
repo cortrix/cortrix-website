@@ -53,7 +53,9 @@ Published posts must set `publishedAt` to the date they first became publicly av
 
 The HTML fragment should begin with the article introduction and use `h2` headings for the table of contents. Keep original mechanism diagrams under `/assets/blog/figures/` and reference them with paths starting at the site root. Use a `figure` with `figcaption` whenever an image needs context or attribution.
 
-Generate the Blog index, article pages, RSS feed, sitemap entries, and the Blog section in `llms.txt` before previewing:
+Topic pages group related articles at `/blog/topics/<slug>/`. Article URLs never include the topic, so an article can move between topics, or appear in two, without a redirect. Topics are listed in `content/blog/topics.json`, at most six of them. Each needs `slug`, `topic`, `title`, `description`, `listHeading`, `bodyFile` (an HTML fragment shown below the list), and `articles`, the article slugs in the order readers should see them. Every published article whose `topic` matches must be listed, and every listed article must be published. Set `keptUpToDate` to `true` to also show the topic in its own section on the Blog index.
+
+Generate the Blog index, article and topic pages, RSS feed, sitemap entries, and the Blog section in `llms.txt` before previewing:
 
 ```bash
 node scripts/build-blog.mjs
