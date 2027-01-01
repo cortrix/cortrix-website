@@ -2,6 +2,23 @@
   {
     "kind": "article",
     "visibility": "published",
+    "publishedAt": "2027-01-04",
+    "slug": "contract-checklist-before-ai",
+    "title": "What should you check before giving a contract to AI?",
+    "description": "Three things to do before you share a contract with AI, and five places to check when the answer comes back, based on 840 public test questions.",
+    "topic": "Checklists",
+    "bodyFile": "contract-checklist-before-ai.html",
+    "readMinutes": 6,
+    "image": "/assets/blog/contract-checklist-before-ai/cover-en.png",
+    "imageAlt": "Cover: Giving a contract to AI? Check these first. A robot and a person stand on either side of a contract page with two lines highlighted in orange.",
+    "sourceKind": "Public evidence",
+    "sourceLabel": "CUAD reproduction package",
+    "sourceDescription": "The scripts, the list of 840 questions, and the per-question results behind the numbers on this page.",
+    "sourceUrl": "https://github.com/cortrix/cortrix-benchmarks/tree/main/benchmarks/cuad-clause-finding"
+  },
+  {
+    "kind": "article",
+    "visibility": "published",
     "publishedAt": "2027-01-01",
     "slug": "first-stranger",
     "title": "Every Open Source Project Is Waiting for Its First Stranger",
